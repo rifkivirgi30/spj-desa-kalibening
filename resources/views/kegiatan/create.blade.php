@@ -4,25 +4,28 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
-    <div class="flex items-center justify-between bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
         <div>
             <h2 class="text-xl font-bold text-slate-900">Tambah Kegiatan Desa Baru</h2>
             <p class="text-xs text-slate-500 mt-1">Lengkapi data di bawah ini untuk mencatat kegiatan pembangunan atau pemberdayaan baru.</p>
         </div>
-        <a href="{{ route('kegiatan.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-            &larr; Kembali
+        <a href="{{ route('kegiatan.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center space-x-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            <span>Kembali</span>
         </a>
     </div>
 
-    <div class="bg-white p-6 sm:p-8 rounded-xl border border-slate-200 shadow-sm">
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
         <form action="{{ route('kegiatan.store') }}" method="POST" class="space-y-5">
             @csrf
 
             <!-- Nama Kegiatan -->
             <div>
-                <label for="nama_kegiatan" class="block text-xs font-semibold text-slate-700 mb-1">Nama Kegiatan <span class="text-red-500">*</span></label>
+                <label for="nama_kegiatan" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama Kegiatan <span class="text-red-500">*</span></label>
                 <input type="text" name="nama_kegiatan" id="nama_kegiatan" value="{{ old('nama_kegiatan') }}" required
-                    class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition @error('nama_kegiatan') border-red-500 bg-red-50 @else border-slate-300 @enderror"
+                    class="w-full px-3.5 py-2.5 text-sm border rounded-xl focus:ring-2 focus:ring-gov-deep focus:border-gov-deep outline-none transition-all @error('nama_kegiatan') border-red-500 bg-red-50/50 @else border-slate-300 bg-white @enderror"
                     placeholder="Contoh: Pembangunan Jalan Rabat Beton Dusun Kalibening RT 02">
                 @error('nama_kegiatan')
                     <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
@@ -32,9 +35,9 @@
             <!-- Bidang & Tahun -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="bidang_id" class="block text-xs font-semibold text-slate-700 mb-1">Bidang Kegiatan <span class="text-red-500">*</span></label>
+                    <label for="bidang_id" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Bidang Kegiatan <span class="text-red-500">*</span></label>
                     <select name="bidang_id" id="bidang_id" required
-                        class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition @error('bidang_id') border-red-500 bg-red-50 @else border-slate-300 @enderror">
+                        class="w-full px-3.5 py-2.5 text-sm border rounded-xl focus:ring-2 focus:ring-gov-deep focus:border-gov-deep outline-none transition-all @error('bidang_id') border-red-500 bg-red-50/50 @else border-slate-300 bg-white @enderror">
                         <option value="">-- Pilih Bidang --</option>
                         @foreach ($bidangs as $b)
                             <option value="{{ $b->id }}" {{ old('bidang_id') == $b->id ? 'selected' : '' }}>
@@ -48,9 +51,9 @@
                 </div>
 
                 <div>
-                    <label for="tahun" class="block text-xs font-semibold text-slate-700 mb-1">Tahun Anggaran <span class="text-red-500">*</span></label>
+                    <label for="tahun" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tahun Anggaran <span class="text-red-500">*</span></label>
                     <input type="number" name="tahun" id="tahun" value="{{ old('tahun', date('Y')) }}" min="2000" max="2100" required
-                        class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition @error('tahun') border-red-500 bg-red-50 @else border-slate-300 @enderror">
+                        class="w-full px-3.5 py-2.5 text-sm border rounded-xl focus:ring-2 focus:ring-gov-deep focus:border-gov-deep outline-none transition-all @error('tahun') border-red-500 bg-red-50/50 @else border-slate-300 bg-white @enderror">
                     @error('tahun')
                         <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
                     @enderror
@@ -60,18 +63,18 @@
             <!-- Tanggal Pelaksanaan -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="tanggal_mulai" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Mulai <span class="text-red-500">*</span></label>
+                    <label for="tanggal_mulai" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Mulai <span class="text-red-500">*</span></label>
                     <input type="date" name="tanggal_mulai" id="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required
-                        class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition @error('tanggal_mulai') border-red-500 bg-red-50 @else border-slate-300 @enderror">
+                        class="w-full px-3.5 py-2.5 text-sm border rounded-xl focus:ring-2 focus:ring-gov-deep focus:border-gov-deep outline-none transition-all @error('tanggal_mulai') border-red-500 bg-red-50/50 @else border-slate-300 bg-white @enderror">
                     @error('tanggal_mulai')
                         <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="tanggal_selesai" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Selesai <span class="text-red-500">*</span></label>
+                    <label for="tanggal_selesai" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Selesai <span class="text-red-500">*</span></label>
                     <input type="date" name="tanggal_selesai" id="tanggal_selesai" value="{{ old('tanggal_selesai') }}" required
-                        class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition @error('tanggal_selesai') border-red-500 bg-red-50 @else border-slate-300 @enderror">
+                        class="w-full px-3.5 py-2.5 text-sm border rounded-xl focus:ring-2 focus:ring-gov-deep focus:border-gov-deep outline-none transition-all @error('tanggal_selesai') border-red-500 bg-red-50/50 @else border-slate-300 bg-white @enderror">
                     @error('tanggal_selesai')
                         <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
                     @enderror
@@ -80,9 +83,9 @@
 
             <!-- Status Kegiatan -->
             <div>
-                <label for="status_kegiatan" class="block text-xs font-semibold text-slate-700 mb-1">Status Kegiatan <span class="text-red-500">*</span></label>
+                <label for="status_kegiatan" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Status Kegiatan <span class="text-red-500">*</span></label>
                 <select name="status_kegiatan" id="status_kegiatan" required
-                    class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition @error('status_kegiatan') border-red-500 bg-red-50 @else border-slate-300 @enderror">
+                    class="w-full px-3.5 py-2.5 text-sm border rounded-xl focus:ring-2 focus:ring-gov-deep focus:border-gov-deep outline-none transition-all @error('status_kegiatan') border-red-500 bg-red-50/50 @else border-slate-300 bg-white @enderror">
                     <option value="Direncanakan" {{ old('status_kegiatan') == 'Direncanakan' ? 'selected' : '' }}>Direncanakan</option>
                     <option value="Berlangsung" {{ old('status_kegiatan', 'Berlangsung') == 'Berlangsung' ? 'selected' : '' }}>Berlangsung</option>
                     <option value="Selesai" {{ old('status_kegiatan') == 'Selesai' ? 'selected' : '' }}>Selesai</option>
@@ -94,9 +97,9 @@
 
             <!-- Deskripsi -->
             <div>
-                <label for="deskripsi" class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi & Rincian Kegiatan</label>
+                <label for="deskripsi" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Deskripsi & Rincian Kegiatan</label>
                 <textarea name="deskripsi" id="deskripsi" rows="4"
-                    class="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition @error('deskripsi') border-red-500 bg-red-50 @else border-slate-300 @enderror"
+                    class="w-full px-3.5 py-2.5 text-sm border rounded-xl focus:ring-2 focus:ring-gov-deep focus:border-gov-deep outline-none transition-all @error('deskripsi') border-red-500 bg-red-50/50 @else border-slate-300 bg-white @enderror"
                     placeholder="Uraian singkat mengenai latar belakang, sasaran, dan lokasi kegiatan...">{{ old('deskripsi') }}</textarea>
                 @error('deskripsi')
                     <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
@@ -105,10 +108,10 @@
 
             <!-- Action Buttons -->
             <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
-                <a href="{{ route('kegiatan.index') }}" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+                <a href="{{ route('kegiatan.index') }}" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200/80 rounded-xl transition-all">
                     Batal
                 </a>
-                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
+                <button type="submit" class="px-4 py-2 bg-gov-deep hover:bg-gov-primary text-white text-xs font-semibold rounded-xl shadow-sm transition-all">
                     Simpan Kegiatan
                 </button>
             </div>
