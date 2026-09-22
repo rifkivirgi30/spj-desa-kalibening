@@ -6,26 +6,30 @@
 <div class="space-y-6">
 
     <!-- 1. Header & Greeting Banner -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 sm:p-8">
+    <div class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs relative overflow-hidden">
+        <!-- Subtle Top Gov Line Accent -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-[#14532D]"></div>
+        
         <div class="flex flex-col sm:flex-row items-start justify-between gap-4">
-            <div>
-                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-[#14532D] border border-emerald-200/80 mb-3">
+            <div class="space-y-1.5">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-[#14532D] border border-emerald-200/80">
                     <span class="w-2 h-2 rounded-full bg-[#166534]"></span>
                     <span>Monitoring SPJ Real-time</span>
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                     Selamat Datang, {{ $user->name }}!
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
+                <p class="text-xs sm:text-sm text-slate-600 font-medium">
                     Sistem Arsip dan Monitoring SPJ Kegiatan Desa Kalibening — Panel Kontrol Utama
                 </p>
             </div>
-            <div class="flex items-center space-x-3 text-xs bg-slate-50/90 border border-slate-200/80 p-3.5 rounded-xl self-stretch sm:self-auto justify-between shadow-2xs">
+            
+            <div class="flex items-center space-x-3 text-xs bg-slate-50 border border-slate-200/80 p-3.5 rounded-xl self-stretch sm:self-auto justify-between shadow-2xs">
                 <div>
                     <p class="text-slate-500 font-medium">Jabatan Pengguna</p>
                     <p class="font-bold text-slate-900 text-xs mt-0.5">{{ $user->jabatan ?? 'Perangkat Desa' }}</p>
                 </div>
-                <div class="w-10 h-10 rounded-full bg-[#1E3A5F] text-white flex items-center justify-center font-bold text-sm shadow-2xs ring-2 ring-white">
+                <div class="w-10 h-10 rounded-full bg-[#1E3A5F] text-white flex items-center justify-center font-bold text-sm shadow-2xs ring-2 ring-slate-100 flex-shrink-0">
                     {{ strtoupper(substr($user->name, 0, 1)) }}
                 </div>
             </div>
@@ -33,69 +37,69 @@
     </div>
 
     <!-- 2. KPI Cards Grid (5 Cards) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
         <!-- Card 1: Total Kegiatan -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4">
-            <div class="p-3 bg-slate-100 text-[#1E3A5F] rounded-xl">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4 hover:border-slate-300 transition">
+            <div class="p-3 bg-slate-100 text-[#1E3A5F] rounded-xl flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
             </div>
-            <div>
-                <p class="text-xs text-slate-500 font-semibold">Total Kegiatan</p>
-                <p class="text-2xl font-extrabold text-slate-900 mt-0.5">{{ $totalKegiatan }}</p>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs text-slate-500 font-semibold truncate">Total Kegiatan</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-0.5 tracking-tight">{{ $totalKegiatan }}</p>
             </div>
         </div>
 
         <!-- Card 2: Direncanakan -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4">
-            <div class="p-3 bg-blue-50 text-blue-700 rounded-xl">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4 hover:border-slate-300 transition">
+            <div class="p-3 bg-blue-50 text-blue-700 rounded-xl flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
             </div>
-            <div>
-                <p class="text-xs text-slate-500 font-semibold">Direncanakan</p>
-                <p class="text-2xl font-extrabold text-slate-900 mt-0.5">{{ $totalDirencanakan }}</p>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs text-slate-500 font-semibold truncate">Direncanakan</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-0.5 tracking-tight">{{ $totalDirencanakan }}</p>
             </div>
         </div>
 
         <!-- Card 3: Berlangsung -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4">
-            <div class="p-3 bg-amber-50 text-amber-700 rounded-xl">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4 hover:border-slate-300 transition">
+            <div class="p-3 bg-amber-50 text-amber-700 rounded-xl flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
             </div>
-            <div>
-                <p class="text-xs text-slate-500 font-semibold">Berlangsung</p>
-                <p class="text-2xl font-extrabold text-slate-900 mt-0.5">{{ $totalBerlangsung }}</p>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs text-slate-500 font-semibold truncate">Berlangsung</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-0.5 tracking-tight">{{ $totalBerlangsung }}</p>
             </div>
         </div>
 
         <!-- Card 4: Selesai -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4">
-            <div class="p-3 bg-emerald-50 text-[#166534] rounded-xl">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4 hover:border-slate-300 transition">
+            <div class="p-3 bg-emerald-50 text-[#166534] rounded-xl flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
-            <div>
-                <p class="text-xs text-slate-500 font-semibold">Selesai</p>
-                <p class="text-2xl font-extrabold text-slate-900 mt-0.5">{{ $totalSelesai }}</p>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs text-slate-500 font-semibold truncate">Selesai</p>
+                <p class="text-2xl font-extrabold text-slate-900 mt-0.5 tracking-tight">{{ $totalSelesai }}</p>
             </div>
         </div>
 
         <!-- Card 5: Total Anggaran -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4">
-            <div class="p-3 bg-slate-100 text-slate-800 rounded-xl">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4 hover:border-slate-300 transition">
+            <div class="p-3 bg-slate-100 text-slate-800 rounded-xl flex-shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
-            <div>
-                <p class="text-xs text-slate-500 font-semibold">Total Anggaran</p>
-                <p class="text-sm font-extrabold text-slate-900 truncate mt-0.5" title="Rp {{ number_format($totalAnggaran, 0, ',', '.') }}">
+            <div class="min-w-0 flex-1">
+                <p class="text-xs text-slate-500 font-semibold truncate">Total Anggaran</p>
+                <p class="text-sm sm:text-base font-extrabold text-slate-900 truncate mt-0.5 tracking-tight" title="Rp {{ number_format($totalAnggaran, 0, ',', '.') }}">
                     Rp {{ number_format($totalAnggaran, 0, ',', '.') }}
                 </p>
             </div>
@@ -103,11 +107,11 @@
     </div>
 
     <!-- 3. Global Progress SPJ Card -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 space-y-4">
+    <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
             <div>
                 <h3 class="text-base font-extrabold text-slate-900 flex items-center tracking-tight">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#166534] mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#166534] mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
                     Progress Kelengkapan SPJ Keseluruhan
@@ -145,8 +149,8 @@
     </div>
 
     <!-- 4. Filter Bar Card -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
-        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-col sm:flex-row items-end gap-4">
+    <div id="dashboard-filter" class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-5 sm:p-6 scroll-mt-20">
+        <form method="GET" action="{{ route('dashboard') }}#dashboard-filter" class="flex flex-col sm:flex-row items-end gap-4">
             <div class="w-full sm:w-1/3">
                 <label for="status" class="block text-xs font-semibold text-slate-700 mb-1.5">Filter Status Kegiatan</label>
                 <select name="status" id="status" class="w-full text-xs font-medium border border-slate-300 rounded-xl p-2.5 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-[#166534] focus:border-transparent shadow-2xs">
@@ -174,7 +178,7 @@
                     Terapkan Filter
                 </button>
                 @if ($selectedStatus || $selectedBidangId)
-                    <a href="{{ route('dashboard') }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition shadow-2xs">
+                    <a href="{{ route('dashboard') }}#dashboard-filter" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition shadow-2xs">
                         Reset
                     </a>
                 @endif
@@ -183,10 +187,10 @@
     </div>
 
     <!-- 5. Priority Monitoring: Kegiatan yang Membutuhkan Perhatian -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 space-y-4">
+    <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-6 space-y-4">
         <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
             <h3 class="text-base font-extrabold text-slate-900 flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 Kegiatan yang Membutuhkan Perhatian ({{ $priorityKegiatans->count() }})
@@ -251,11 +255,11 @@
     </div>
 
     <!-- 6. Table Monitoring SPJ Kegiatan -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex items-center justify-between">
             <div>
                 <h3 class="text-base font-extrabold text-slate-900 flex items-center tracking-tight">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#1E3A5F] mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#1E3A5F] mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
                     </svg>
                     Monitoring SPJ Kegiatan ({{ $kegiatans->count() }})
@@ -347,9 +351,9 @@
     <!-- 7. Summary Cards: Dokumen SPJ & Foto Dokumentasi -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Dokumen SPJ Summary -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 space-y-3">
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-6 space-y-3">
             <h3 class="text-sm font-extrabold text-slate-900 flex items-center border-b border-slate-100 pb-3 tracking-tight">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#1E3A5F] mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#1E3A5F] mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 Ringkasan Dokumen SPJ
@@ -376,9 +380,9 @@
         </div>
 
         <!-- Foto Dokumentasi Summary -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 space-y-3">
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-6 space-y-3">
             <h3 class="text-sm font-extrabold text-slate-900 flex items-center border-b border-slate-100 pb-3 tracking-tight">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#166534] mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#166534] mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                 Ringkasan Dokumentasi Foto
@@ -402,9 +406,9 @@
     </div>
 
     <!-- 8. Recent Activities Section -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 space-y-4">
+    <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-6 space-y-4">
         <h3 class="text-base font-extrabold text-slate-900 flex items-center border-b border-slate-100 pb-3 tracking-tight">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-600 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             Kegiatan Terbaru Terdaftar
@@ -441,4 +445,3 @@
 
 </div>
 @endsection
-
