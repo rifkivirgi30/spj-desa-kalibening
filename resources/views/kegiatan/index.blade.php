@@ -1,28 +1,34 @@
 @extends('layouts.app')
 
-@section('title', 'Manajemen & Pencarian Kegiatan Desa')
+@section('title', 'Kegiatan Desa')
 
 @section('content')
 <div class="space-y-6">
+
     <!-- Header Page -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-sm">
-        <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Manajemen & Pencarian Kegiatan Desa</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Pencarian global, saring multi-kriteria, dan kelola data kegiatan Pemerintah Desa Kalibening.</p>
-        </div>
-        <div>
-            <a href="{{ route('kegiatan.create') }}"
-                class="inline-flex items-center px-4 py-2.5 bg-[#14532D] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition focus:outline-none focus:ring-2 focus:ring-[#166534]">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                Tambah Kegiatan Baru
-            </a>
+    <div class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs relative overflow-hidden">
+        <!-- Subtle Top Gov Line Accent -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-[#14532D]"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Kegiatan Desa</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 font-medium">Pencarian global, saring multi-kriteria, dan kelola data kegiatan Pemerintah Desa Kalibening.</p>
+            </div>
+            <div>
+                <a href="{{ route('kegiatan.create') }}"
+                    class="inline-flex items-center px-4 py-2.5 bg-[#14532D] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-xs transition focus:outline-none focus:ring-2 focus:ring-[#166534]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Tambah Kegiatan Baru
+                </a>
+            </div>
         </div>
     </div>
 
-    <!-- Search & Advanced Filter Card -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
+    <!-- Search & Filter Panel -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
         <form method="GET" action="{{ route('kegiatan.index') }}" class="space-y-4">
 
             <!-- Global Search Box Row -->
@@ -154,7 +160,7 @@
 
                 <!-- Action Buttons -->
                 <div class="flex items-end space-x-2">
-                    <button type="submit" class="w-full py-2.5 px-3 bg-[#14532D] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition">
+                    <button type="submit" class="w-full py-2.5 px-3 bg-[#14532D] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-xs transition">
                         Terapkan Filter
                     </button>
                     <a href="{{ route('kegiatan.index') }}" class="w-full py-2.5 px-3 text-center bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition shadow-2xs">
@@ -221,7 +227,7 @@
     </div>
 
     <!-- Table Card & Results Counter -->
-    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
             <p>
                 Menampilkan <span class="font-bold text-slate-900">{{ $kegiatans->firstItem() ?? 0 }}</span>
@@ -301,7 +307,7 @@
                             <td class="py-3 px-3">
                                 <div class="flex flex-wrap sm:flex-nowrap items-center justify-center gap-1.5">
                                     <a href="{{ route('kegiatan.show', $kegiatan) }}"
-                                        class="inline-flex items-center justify-center h-7 px-2.5 text-[11px] font-bold text-white bg-[#1E3A5F] hover:bg-[#172E4D] rounded-lg shadow-sm transition whitespace-nowrap"
+                                        class="inline-flex items-center justify-center h-7 px-2.5 text-[11px] font-bold text-white bg-[#1E3A5F] hover:bg-[#172E4D] rounded-lg shadow-2xs transition whitespace-nowrap"
                                         title="Detail">
                                         Detail
                                     </a>
@@ -339,7 +345,7 @@
                                 <p class="font-extrabold text-slate-800 text-sm">Tidak ada kegiatan yang sesuai dengan pencarian atau filter.</p>
                                 <p class="text-slate-500 font-medium">Silakan sesuaikan kriteria pencarian atau tekan tombol di bawah ini untuk mereset seluruh filter.</p>
                                 <div class="pt-2">
-                                    <a href="{{ route('kegiatan.index') }}" class="inline-flex items-center px-4 py-2.5 bg-[#14532D] text-white text-xs font-bold rounded-xl shadow-sm hover:bg-[#166534] transition">
+                                    <a href="{{ route('kegiatan.index') }}" class="inline-flex items-center px-4 py-2.5 bg-[#14532D] text-white text-xs font-bold rounded-xl shadow-xs hover:bg-[#166534] transition">
                                         Reset Semua Filter
                                     </a>
                                 </div>
@@ -359,4 +365,3 @@
     </div>
 </div>
 @endsection
-
