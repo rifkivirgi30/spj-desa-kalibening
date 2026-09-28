@@ -17,10 +17,13 @@ class FotoDokumentasi extends Model
         'storage_path',
         'file_size',
         'uploaded_by',
+        'progress_percentage',
+        'keterangan',
     ];
 
     protected $casts = [
         'file_size' => 'integer',
+        'progress_percentage' => 'integer',
     ];
 
     /**

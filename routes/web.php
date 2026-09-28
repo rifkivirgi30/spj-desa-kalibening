@@ -35,6 +35,10 @@ Route::middleware('auth')->group(function () {
     // Tahap 9: Dokumentasi Foto Kegiatan & Gallery
     Route::post('/kegiatan/{kegiatan}/foto', [FotoDokumentasiController::class, 'store'])
         ->name('foto.store');
+    Route::post('/kegiatan/{kegiatan}/tahap-dokumentasi', [FotoDokumentasiController::class, 'storeTahap'])
+        ->name('tahap-dokumentasi.store');
+    Route::put('/kegiatan/{kegiatan}/foto/{foto}', [FotoDokumentasiController::class, 'update'])
+        ->name('foto.update');
     Route::get('/kegiatan/{kegiatan}/foto/{foto}/view', [FotoDokumentasiController::class, 'show'])
         ->name('foto.view');
     Route::get('/kegiatan/{kegiatan}/foto/{foto}/download', [FotoDokumentasiController::class, 'download'])

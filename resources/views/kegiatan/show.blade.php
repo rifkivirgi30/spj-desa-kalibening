@@ -33,22 +33,6 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('checklist.index', $kegiatan) }}"
-                    class="inline-flex items-center px-3.5 py-2 bg-[#14532D] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-xs transition space-x-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>Checklist SPJ</span>
-                </a>
-
-                <a href="{{ route('kegiatan.jenis-belanja.index', $kegiatan) }}"
-                    class="inline-flex items-center px-3.5 py-2 bg-[#1E3A5F] hover:bg-[#172E4D] text-white text-xs font-bold rounded-xl shadow-xs transition space-x-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                    <span>Kelola Jenis Belanja</span>
-                </a>
-
                 <a href="{{ route('kegiatan.edit', $kegiatan) }}"
                     class="inline-flex items-center px-3 py-2 border border-slate-300 text-xs font-semibold rounded-xl text-slate-700 bg-white hover:bg-slate-50 transition shadow-2xs space-x-1">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -81,62 +65,6 @@
         </div>
     </div>
 
-    <!-- Overview Status Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4">
-            <div class="p-3 bg-emerald-50 text-[#14532D] rounded-xl flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-            </div>
-            <div class="min-w-0 flex-1">
-                <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Bidang Kegiatan</p>
-                <p class="text-sm font-extrabold text-slate-900 mt-0.5 truncate">{{ $kegiatan->bidang->nama_bidang ?? '-' }}</p>
-            </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4">
-            <div class="p-3 bg-slate-100 text-[#1E3A5F] rounded-xl flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-            </div>
-            <div class="min-w-0 flex-1">
-                <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Status Pelaksanaan</p>
-                <p class="text-sm font-extrabold text-slate-900 mt-0.5">
-                    @if ($kegiatan->status_kegiatan === 'Selesai')
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#14532D] border border-emerald-200">
-                            {{ $kegiatan->status_kegiatan }}
-                        </span>
-                    @elseif ($kegiatan->status_kegiatan === 'Berlangsung')
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                            {{ $kegiatan->status_kegiatan }}
-                        </span>
-                    @else
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
-                            {{ $kegiatan->status_kegiatan }}
-                        </span>
-                    @endif
-                </p>
-            </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center space-x-4">
-            <div class="p-3 bg-slate-100 text-slate-700 rounded-xl flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v1a2 2 0 01-2 2M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                </svg>
-            </div>
-            <div class="min-w-0 flex-1">
-                <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Status Pengarsipan</p>
-                <p class="text-sm font-bold text-slate-900 mt-0.5 truncate">
-                    {{ $kegiatan->is_archived ? 'Diarsipkan' : 'Aktif Dalam Sistem' }}
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Progress SPJ Card -->
     @php
         $checklists = $kegiatan->kegiatanJenisBelanjas->flatMap->checklistKegiatans;
         $totalChecklist = $checklists->count();
@@ -144,45 +72,35 @@
         $remainingChecklist = $totalChecklist - $completedChecklist;
         $progressSpj = $totalChecklist > 0 ? (int) round(($completedChecklist / $totalChecklist) * 100) : 0;
         $barColor = $progressSpj < 50 ? 'bg-amber-500' : ($progressSpj < 100 ? 'bg-[#1E3A5F]' : 'bg-[#166534]');
+        $totalChecklists = $totalChecklist;
+        $completedChecklists = $completedChecklist;
+        $remainingChecklists = $remainingChecklist;
+        $overallProgress = $totalChecklist > 0 ? round(($completedChecklist / $totalChecklist) * 100, 2) : 0;
     @endphp
-    <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
-            <div>
-                <h3 class="text-base font-extrabold text-slate-900 flex items-center tracking-tight">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#166534] mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                    Progress Kelengkapan SPJ Kegiatan
-                </h3>
-                <p class="text-xs text-slate-500 mt-0.5 font-medium">Status pemenuhan seluruh berkas checklist SPJ pada kegiatan ini.</p>
-            </div>
-            <div class="text-right flex items-center sm:block justify-between">
-                <span class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $progressSpj }}%</span>
-                <span class="text-xs font-semibold text-slate-500 sm:block ml-2 sm:ml-0">Terpenuhi</span>
-            </div>
-        </div>
 
-        <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5 border border-slate-200/60">
-            <div class="{{ $barColor }} h-2 rounded-full transition-all duration-300" style="width: {{ $progressSpj }}%"></div>
+    <!-- Ringkasan Kegiatan -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Status Kegiatan</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">{{ $kegiatan->status_kegiatan }}</p>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
-            <div class="bg-slate-50/90 p-3 rounded-xl border border-slate-200/80 flex justify-between items-center">
-                <span class="text-slate-600 font-semibold">Total Checklist:</span>
-                <span class="font-extrabold text-slate-900">{{ $totalChecklist }} Item</span>
-            </div>
-            <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200/80 flex justify-between items-center">
-                <span class="text-[#14532D] font-bold">Lengkap:</span>
-                <span class="font-extrabold text-[#14532D]">{{ $completedChecklist }} Item</span>
-            </div>
-            <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200/80 flex justify-between items-center">
-                <span class="text-amber-800 font-bold">Belum Lengkap:</span>
-                <span class="font-extrabold text-amber-900">{{ $remainingChecklist }} Item</span>
-            </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Tahun Anggaran</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">{{ $kegiatan->tahun }}</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Anggaran Tetap</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">
+                {{ $kegiatan->anggaran !== null ? 'Rp ' . number_format($kegiatan->anggaran, 0, ',', '.') : 'Belum ditetapkan' }}
+            </p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Progress SPJ</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-1">{{ $progressSpj }}% terpenuhi</p>
         </div>
     </div>
 
-    <!-- Detail Information Section -->
+    <!-- Rincian Informasi Kegiatan -->
     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-6">
         <h3 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3.5 flex items-center tracking-tight">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#14532D] mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -196,38 +114,30 @@
                 <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Nama Kegiatan:</dt>
                 <dd class="font-bold text-slate-900 text-sm mt-0.5">{{ $kegiatan->nama_kegiatan }}</dd>
             </div>
-
             <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
                 <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Bidang Kegiatan:</dt>
                 <dd class="font-bold text-slate-900 text-sm mt-0.5">{{ $kegiatan->bidang->nama_bidang ?? '-' }}</dd>
             </div>
-
             <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
                 <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Tahun Anggaran:</dt>
                 <dd class="font-bold text-slate-900 text-sm mt-0.5">{{ $kegiatan->tahun }}</dd>
             </div>
-
             <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
                 <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Anggaran Awal:</dt>
                 <dd class="font-bold text-slate-900 text-sm mt-0.5">{{ $kegiatan->anggaran_awal !== null ? 'Rp ' . number_format($kegiatan->anggaran_awal, 0, ',', '.') : '-' }}</dd>
             </div>
-
             <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
                 <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Anggaran Tetap:</dt>
                 <dd class="font-bold text-slate-900 text-sm mt-0.5">{{ $kegiatan->anggaran !== null ? 'Rp ' . number_format($kegiatan->anggaran, 0, ',', '.') : '-' }}</dd>
             </div>
-
             <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
-                <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Periode Pelaksanaan:</dt>
-                <dd class="font-bold text-slate-900 text-sm mt-0.5">
-                    @if ($kegiatan->tanggal_mulai && $kegiatan->tanggal_selesai)
-                        {{ $kegiatan->tanggal_mulai->format('d M Y') }} s/d {{ $kegiatan->tanggal_selesai->format('d M Y') }}
-                    @else
-                        -
-                    @endif
-                </dd>
+                <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Tanggal Mulai:</dt>
+                <dd class="font-bold text-slate-900 text-sm mt-0.5">{{ $kegiatan->tanggal_mulai ? $kegiatan->tanggal_mulai->format('d M Y') : '-' }}</dd>
             </div>
-
+            <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
+                <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Tanggal Selesai:</dt>
+                <dd class="font-bold text-slate-900 text-sm mt-0.5">{{ $kegiatan->tanggal_selesai ? $kegiatan->tanggal_selesai->format('d M Y') : '-' }}</dd>
+            </div>
             <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
                 <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Dibuat Oleh:</dt>
                 <dd class="font-bold text-slate-900 text-sm mt-0.5">
@@ -237,8 +147,7 @@
                     @endif
                 </dd>
             </div>
-
-            <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
+            <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80 md:col-span-2">
                 <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Waktu Terdaftar / Diperbarui:</dt>
                 <dd class="font-bold text-slate-900 text-sm mt-0.5">
                     {{ $kegiatan->created_at ? $kegiatan->created_at->format('d M Y H:i') : '-' }} /
@@ -257,158 +166,220 @@
         @endif
     </div>
 
-    <!-- Dokumentasi Foto Kegiatan Section -->
+    <!-- Jenis Belanja Section -->
+    <section class="space-y-4" id="jenis-belanja">
+        <div>
+            <h3 class="text-base font-extrabold text-slate-900">Jenis Belanja</h3>
+            <p class="text-xs text-slate-500 mt-1">{{ $kegiatan->kegiatan_jenis_belanjas_count ?? $kegiatan->kegiatanJenisBelanjas->count() }} jenis belanja teralokasi. Kelola alokasi dan checklist SPJ terkait di sini.</p>
+        </div>
+        @include('kegiatan.jenis_belanja._manage')
+    </section>
+
     @php
-        $allFotos = $kegiatan->tahapDokumentasis->flatMap->fotoDokumentasis;
+        $normalizeNamaTahap = fn ($value) => preg_replace('/\s+/u', ' ', mb_strtolower(trim($value)));
+        $namaKegiatan = $normalizeNamaTahap($kegiatan->nama_kegiatan);
+        $storedStages = $kegiatan->tahapDokumentasis
+            ->reject(fn ($stage) => $namaKegiatan !== '' && str_contains($normalizeNamaTahap($stage->nama_tahap), $namaKegiatan))
+            ->values();
+        $defaultStageDefinitions = [
+            ['label' => 'Tahap Awal', 'aliases' => ['Tahap Awal', 'Tahap 1']],
+            ['label' => 'Pelaksanaan', 'aliases' => ['Pelaksanaan', 'Tahap 2']],
+            ['label' => 'Tahap Akhir', 'aliases' => ['Tahap Akhir', 'Tahap 3']],
+        ];
+        $displayStages = collect();
+        $usedStageIds = [];
+
+        foreach ($defaultStageDefinitions as $definition) {
+            $matchedStages = $storedStages->filter(fn ($stage) => in_array($stage->nama_tahap, $definition['aliases'], true))->values();
+            foreach ($matchedStages as $matchedStage) {
+                $usedStageIds[] = $matchedStage->id;
+            }
+            $uploadStage = $matchedStages->first(fn ($stage) => $stage->nama_tahap === $definition['label']) ?? $matchedStages->first();
+            $displayStages->push([
+                'label' => $definition['label'],
+                'value' => $uploadStage?->nama_tahap ?? $definition['label'],
+                'photos' => $matchedStages->flatMap->fotoDokumentasis->values(),
+            ]);
+        }
+
+        foreach ($storedStages->whereNotIn('id', $usedStageIds) as $stage) {
+            $displayStages->push([
+                'label' => $stage->nama_tahap,
+                'value' => $stage->nama_tahap,
+                'photos' => $stage->fotoDokumentasis,
+            ]);
+        }
+        $stagesWithPhotos = $displayStages->filter(fn ($stage) => $stage['photos']->isNotEmpty());
+        $totalFotosDokumentasi = $storedStages->sum(fn ($stage) => $stage->fotoDokumentasis->count());
     @endphp
 
     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
-                <h3 class="text-base font-extrabold text-slate-900 flex items-center tracking-tight">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#1E3A5F] mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    Dokumentasi Foto Kegiatan ({{ $allFotos->count() }})
-                </h3>
-                <p class="text-xs text-slate-500 mt-0.5 font-medium">Galeri foto arsip pelaksanaan dan dokumentasi kegiatan desa.</p>
+                <h3 class="text-base font-extrabold text-slate-900">Dokumentasi Kegiatan</h3>
+                <p class="text-xs text-slate-500 mt-1">{{ $totalFotosDokumentasi }} foto dokumentasi &middot; {{ $storedStages->count() }} tahap tersimpan</p>
             </div>
-
-            <button type="button" onclick="document.getElementById('upload-foto-card').classList.toggle('hidden')"
-                class="inline-flex items-center px-3.5 py-2 bg-[#1E3A5F] hover:bg-[#172E4D] text-white text-xs font-bold rounded-xl shadow-xs transition self-start sm:self-auto space-x-1">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>+ Upload Foto</span>
-            </button>
-        </div>
-
-        <!-- Form Upload Foto (Collapsible) -->
-        <div id="upload-foto-card" class="bg-slate-50 p-5 rounded-xl border border-slate-200/90 space-y-3 hidden">
-            <h4 class="text-xs font-bold text-[#1E3A5F] flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-[#1E3A5F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                </svg>
-                Upload Foto Dokumentasi Baru
-            </h4>
-            <form action="{{ route('foto.store', $kegiatan) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <form action="{{ route('tahap-dokumentasi.store', $kegiatan) }}" method="POST" class="flex gap-2 w-full lg:w-auto">
                 @csrf
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">File Foto Dokumentasi <span class="text-red-500">*</span></label>
-                        <input type="file" name="file_foto" required accept=".jpg,.jpeg,.png"
-                            class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#1E3A5F] file:text-white hover:file:bg-[#172E4D] bg-white border border-slate-300 rounded-lg p-1 focus:outline-none">
-                        <p class="text-[10px] text-slate-500 mt-1 font-medium">Format: JPG, JPEG, PNG (Maksimal 10 MB)</p>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tahap Dokumentasi (Opsional)</label>
-                        <input type="text" name="nama_tahap" placeholder="Contoh: Persiapan / Pelaksanaan / Penyelesaian"
-                            class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#166534] focus:border-transparent outline-none bg-white text-slate-900 shadow-2xs">
-                        <p class="text-[10px] text-slate-500 mt-1 font-medium">Biarkan kosong untuk default "Dokumentasi Kegiatan"</p>
-                    </div>
-                </div>
-
-                <div class="flex justify-end space-x-2 pt-1">
-                    <button type="button" onclick="document.getElementById('upload-foto-card').classList.add('hidden')"
-                        class="px-3.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 transition">
-                        Batal
-                    </button>
-                    <button type="submit" class="px-4 py-1.5 bg-[#14532D] hover:bg-[#166534] text-white rounded-lg text-xs font-bold transition shadow-xs">
-                        Upload Foto
-                    </button>
-                </div>
+                <input type="text" name="nama_tahap" required maxlength="150" placeholder="Nama tahap tambahan"
+                    class="min-w-0 flex-1 lg:w-52 text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#166534] outline-none">
+                <button type="submit" class="shrink-0 px-3 py-2 bg-[#1E3A5F] text-white text-xs font-bold rounded-lg">+ Tambah Tahap</button>
             </form>
         </div>
 
-        <!-- Gallery Grid -->
-        @if ($allFotos->isNotEmpty())
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                @foreach ($allFotos as $foto)
-                    <div class="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col group hover:border-slate-300 transition">
-                        <!-- Image Preview -->
-                        <div class="relative aspect-video bg-slate-100 overflow-hidden">
-                            <img src="{{ route('foto.view', [$kegiatan, $foto]) }}" alt="{{ $foto->nama_file_original }}"
-                                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                                loading="lazy">
-                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-900/80 text-white backdrop-blur-sm truncate max-w-[150px]">
-                                {{ $foto->tahapDokumentasi->nama_tahap ?? 'Dokumentasi' }}
-                            </span>
-                        </div>
-
-                        <!-- Info Card Body -->
-                        <div class="p-3 space-y-1 flex-grow text-xs">
-                            <p class="font-bold text-slate-900 truncate" title="{{ $foto->nama_file_original }}">
-                                {{ $foto->nama_file_original }}
-                            </p>
-                            <div class="text-[10px] text-slate-500 flex items-center justify-between font-medium">
-                                <span>{{ number_format($foto->file_size / 1024, 1) }} KB</span>
-                                <span>{{ $foto->created_at ? $foto->created_at->format('d M Y') : '-' }}</span>
-                            </div>
-                            <p class="text-[10px] text-slate-500 truncate">
-                                Oleh: <span class="text-slate-700 font-semibold">{{ $foto->uploadedBy->name ?? 'Sistem' }}</span>
-                            </p>
-                        </div>
-
-                        <!-- Card Action Footer -->
-                        <div class="p-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <div class="flex items-center space-x-2">
-                                <a href="{{ route('foto.view', [$kegiatan, $foto]) }}" target="_blank"
-                                    class="text-[11px] font-bold text-blue-700 hover:text-blue-900 underline">
-                                    Lihat
-                                </a>
-                                <span class="text-slate-300">|</span>
-                                <a href="{{ route('foto.download', [$kegiatan, $foto]) }}"
-                                    class="text-[11px] font-bold text-[#14532D] hover:text-[#166534] underline">
-                                    Download
-                                </a>
-                            </div>
-
-                            <form action="{{ route('foto.destroy', [$kegiatan, $foto]) }}" method="POST" class="inline"
-                                onsubmit="return confirm('Apakah Anda yakin ingin menghapus foto {{ $foto->nama_file_original }}?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 underline">
-                                    Hapus
-                                </button>
-                            </form>
-                        </div>
+        @if ($stagesWithPhotos->isNotEmpty())
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+            @foreach ($stagesWithPhotos as $displayStage)
+                @foreach ($displayStage['photos'] as $foto)
+                <section class="min-w-0 rounded-xl border border-slate-200 bg-slate-50/60 overflow-hidden">
+                    <div class="bg-[#1E3A5F] px-4 py-3">
+                        <h4 class="font-extrabold text-white tracking-wide">{{ $displayStage['label'] }}</h4>
                     </div>
+                    <div class="p-4 space-y-4">
+                                    <article class="min-w-0 rounded-lg border border-slate-200 bg-white overflow-hidden">
+                                        <a href="{{ route('foto.view', [$kegiatan, $foto]) }}" target="_blank" class="block aspect-video bg-slate-100">
+                                            <img src="{{ route('foto.view', [$kegiatan, $foto]) }}" alt="Foto dokumentasi" class="w-full h-full object-cover" loading="lazy">
+                                        </a>
+                                        <div class="p-3 space-y-2 text-xs">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-1 font-extrabold text-emerald-800">{{ $foto->progress_percentage }}%</span>
+                                            </div>
+                                            <p class="break-words text-slate-700">{{ filled($foto->keterangan) ? $foto->keterangan : 'Tidak ada keterangan.' }}</p>
+                                            <p class="flex flex-wrap items-center gap-x-2 text-[10px] font-medium text-slate-500">
+                                                <span>{{ $foto->file_size !== null ? number_format($foto->file_size / 1024, 1) . ' KB' : 'Ukuran tidak tersedia' }}</span>
+                                                <span aria-hidden="true">&middot;</span>
+                                                <time datetime="{{ $foto->created_at?->toIso8601String() }}">{{ $foto->created_at?->format('d M Y') ?? '-' }}</time>
+                                            </p>
+                                            <div class="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-2">
+                                                <a href="{{ route('foto.view', [$kegiatan, $foto]) }}" target="_blank" class="font-bold text-blue-700 hover:underline">Lihat</a>
+                                                <a href="{{ route('foto.download', [$kegiatan, $foto]) }}" class="font-bold text-emerald-700 hover:underline">Download</a>
+                                                <form action="{{ route('foto.destroy', [$kegiatan, $foto]) }}" method="POST" onsubmit="return confirm('Hapus foto {{ $foto->nama_file_original }}?')">
+                                                    @csrf @method('DELETE')
+                                                    <button type="submit" class="font-bold text-rose-700 hover:underline">Hapus</button>
+                                                </form>
+                                            </div>
+                                            <details class="border-t border-slate-100 pt-2">
+                                                <summary class="cursor-pointer font-semibold text-slate-700">Ubah progress/keterangan</summary>
+                                                <form action="{{ route('foto.update', [$kegiatan, $foto]) }}" method="POST" class="mt-2 space-y-2">
+                                                    @csrf @method('PUT')
+                                                    <label class="block">Progress (%)
+                                                        <input type="number" name="progress_percentage" min="0" max="100" value="{{ $foto->progress_percentage }}" required class="mt-1 w-full border border-slate-300 rounded-lg p-2">
+                                                    </label>
+                                                    <label class="block">Keterangan
+                                                        <textarea name="keterangan" maxlength="1000" rows="2" class="mt-1 w-full border border-slate-300 rounded-lg p-2">{{ $foto->keterangan }}</textarea>
+                                                    </label>
+                                                    <button type="submit" class="px-3 py-2 bg-slate-800 text-white rounded-lg font-bold">Simpan</button>
+                                                </form>
+                                            </details>
+                                        </div>
+                                    </article>
+                    </div>
+                </section>
                 @endforeach
-            </div>
-        @else
-            <!-- Empty State -->
-            <div class="bg-slate-50/80 p-8 rounded-xl border border-slate-200/80 text-center space-y-3">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-slate-400 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <p class="text-xs font-extrabold text-slate-800 text-sm">Belum ada dokumentasi foto untuk kegiatan ini.</p>
-                <p class="text-xs text-slate-500 max-w-sm mx-auto font-medium">Silakan unggah foto dokumentasi pelaksanaan kegiatan untuk keperluan pelaporan dan arsip.</p>
+            @endforeach
             </div>
         @endif
-    </div>
 
-    <!-- Summary Count Bar -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
-        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Ringkasan Struktur Data Terkait</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <div class="p-3.5 bg-slate-50/90 rounded-xl border border-slate-200/80 flex items-center justify-between">
-                <span class="text-slate-600 font-semibold">Alokasi Jenis Belanja:</span>
-                <span class="font-extrabold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">{{ $kegiatan->kegiatan_jenis_belanjas_count ?? 0 }}</span>
+        <section class="rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div>
+                <h4 class="font-bold text-slate-900">Tambah Dokumentasi</h4>
+                <p class="text-xs text-slate-500 mt-1">Pilih satu foto untuk satu kali upload. Foto berikutnya diunggah melalui proses terpisah.</p>
             </div>
-            <div class="p-3.5 bg-slate-50/90 rounded-xl border border-slate-200/80 flex items-center justify-between">
-                <span class="text-slate-600 font-semibold">Dokumen Terunggah:</span>
-                <span class="font-extrabold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">{{ $kegiatan->dokumens_count ?? 0 }}</span>
-            </div>
-            <div class="p-3.5 bg-slate-50/90 rounded-xl border border-slate-200/80 flex items-center justify-between">
-                <span class="text-slate-600 font-semibold">Tahap Dokumentasi:</span>
-                <span class="font-extrabold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">{{ $kegiatan->tahap_dokumentasis_count ?? 0 }}</span>
-            </div>
-            <div class="p-3.5 bg-slate-50/90 rounded-xl border border-slate-200/80 flex items-center justify-between">
-                <span class="text-slate-600 font-semibold">Total Foto Dokumentasi:</span>
-                <span class="font-extrabold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">{{ $kegiatan->foto_dokumentasis_count ?? $allFotos->count() }}</span>
-            </div>
-        </div>
+            <form action="{{ route('foto.store', $kegiatan) }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+                @csrf
+                <div class="md:col-span-2 xl:col-span-1">
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Foto Dokumentasi <span class="text-rose-600">*</span></label>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="ambil-foto-dokumentasi" class="inline-flex items-center gap-2 rounded-lg bg-[#1E3A5F] px-3 py-2 text-xs font-bold text-white hover:bg-[#172E4D]">
+                            <span aria-hidden="true">&#128247;</span> Ambil Foto
+                        </button>
+                        <button type="button" id="pilih-foto-dokumentasi" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                            <span aria-hidden="true">&#128444;</span> Pilih Foto
+                        </button>
+                    </div>
+                    <input type="file" name="file_foto" id="foto-dokumentasi-input" required accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="sr-only">
+                    <p class="mt-2 text-[10px] text-slate-500">Pilih satu foto JPG/JPEG/PNG (maks. 10 MB).</p>
+                    <p id="foto-dokumentasi-error" class="mt-1 hidden text-xs font-medium text-rose-600" role="alert">Pilih satu foto sebelum menyimpan dokumentasi.</p>
+                    <div id="foto-dokumentasi-preview" class="mt-3 hidden overflow-hidden rounded-lg border border-slate-200 bg-white p-2">
+                        <img id="foto-dokumentasi-preview-image" src="" alt="Preview foto dokumentasi" class="max-h-56 w-full rounded-md object-contain">
+                        <p id="foto-dokumentasi-file-name" class="mt-2 break-all text-xs text-slate-600"></p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tahap</label>
+                    <select name="nama_tahap" required class="w-full text-xs border border-slate-300 rounded-lg p-2.5 bg-white">
+                        @foreach ($displayStages as $displayStage)
+                            <option value="{{ $displayStage['value'] }}">{{ $displayStage['label'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Progress (%)</label>
+                    <input type="number" name="progress_percentage" min="0" max="100" value="0" required class="w-full text-xs border border-slate-300 rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+                    <input type="text" name="keterangan" maxlength="1000" class="w-full text-xs border border-slate-300 rounded-lg p-2">
+                </div>
+                <div class="md:col-span-2 xl:col-span-5 flex justify-end">
+                    <button id="simpan-dokumentasi" type="submit" disabled class="cursor-not-allowed rounded-lg bg-[#14532D] px-4 py-2 text-xs font-bold text-white opacity-50 disabled:opacity-50">Simpan Dokumentasi</button>
+                </div>
+            </form>
+        </section>
     </div>
 </div>
+<script>
+    (() => {
+        const input = document.getElementById('foto-dokumentasi-input');
+        const ambilFoto = document.getElementById('ambil-foto-dokumentasi');
+        const pilihFoto = document.getElementById('pilih-foto-dokumentasi');
+        const preview = document.getElementById('foto-dokumentasi-preview');
+        const previewImage = document.getElementById('foto-dokumentasi-preview-image');
+        const fileName = document.getElementById('foto-dokumentasi-file-name');
+        const error = document.getElementById('foto-dokumentasi-error');
+        const saveButton = document.getElementById('simpan-dokumentasi');
+        const form = input?.closest('form');
+        let previewUrl = null;
+
+        if (!input || !ambilFoto || !pilihFoto || !form) return;
+
+        ambilFoto.addEventListener('click', () => {
+            input.setAttribute('capture', 'environment');
+            input.click();
+        });
+
+        pilihFoto.addEventListener('click', () => {
+            input.removeAttribute('capture');
+            input.click();
+        });
+
+        input.addEventListener('change', () => {
+            const foto = input.files?.[0];
+            error.classList.add('hidden');
+
+            if (!foto) {
+                saveButton.disabled = true;
+                saveButton.classList.add('cursor-not-allowed', 'opacity-50');
+                preview.classList.add('hidden');
+                return;
+            }
+
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = URL.createObjectURL(foto);
+            previewImage.src = previewUrl;
+            fileName.textContent = foto.name;
+            preview.classList.remove('hidden');
+            saveButton.disabled = false;
+            saveButton.classList.remove('cursor-not-allowed', 'opacity-50');
+        });
+
+        form.addEventListener('submit', (event) => {
+            if (!input.files?.length) {
+                event.preventDefault();
+                error.classList.remove('hidden');
+                pilihFoto.focus();
+            }
+        });
+    })();
+</script>
 @endsection

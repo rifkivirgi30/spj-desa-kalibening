@@ -217,11 +217,19 @@ class KegiatanController extends Controller
         $kegiatan->load([
             'bidang',
             'createdBy',
-            'tahapDokumentasis.fotoDokumentasis.uploadedBy'
+            'tahapDokumentasis.fotoDokumentasis.uploadedBy',
+            'kegiatanJenisBelanjas.jenisBelanja',
+            'kegiatanJenisBelanjas.checklistKegiatans.dokumens',
+            'dokumens.checklistKegiatan',
         ])
         ->loadCount(['kegiatanJenisBelanjas', 'dokumens', 'tahapDokumentasis', 'fotoDokumentasis']);
 
-        return view('kegiatan.show', compact('kegiatan'));
+        $allocatedJenisBelanjaIds = $kegiatan->kegiatanJenisBelanjas->pluck('jenis_belanja_id');
+        $availableJenisBelanjas = JenisBelanja::whereNotIn('id', $allocatedJenisBelanjaIds)
+            ->orderBy('nama_jenis_belanja', 'asc')
+            ->get();
+
+        return view('kegiatan.show', compact('kegiatan', 'availableJenisBelanjas'));
     }
 
     /**

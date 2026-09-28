@@ -9,10 +9,19 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FotoDokumentasiController extends Controller
 {
+    private function tahapMengandungNamaKegiatan(string $namaTahap, Kegiatan $kegiatan): bool
+    {
+        $normalize = static fn (string $value): string => preg_replace('/\s+/u', ' ', mb_strtolower(trim($value)));
+        $namaKegiatan = $normalize($kegiatan->nama_kegiatan);
+
+        return $namaKegiatan !== '' && str_contains($normalize($namaTahap), $namaKegiatan);
+    }
+
     /**
      * Validasi ownership foto terhadap kegiatan (IDOR Protection).
      */
@@ -37,7 +46,15 @@ class FotoDokumentasiController extends Controller
             ],
             'nama_tahap' => ['nullable', 'string', 'max:150'],
             'tahap_id' => ['nullable', 'integer', 'exists:tahap_dokumentasis,id'],
+            'progress_percentage' => ['required', 'integer', 'between:0,100'],
+            'keterangan' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        if ($request->filled('nama_tahap') && $this->tahapMengandungNamaKegiatan($request->input('nama_tahap'), $kegiatan)) {
+            throw ValidationException::withMessages([
+                'nama_tahap' => 'Nama tahap tidak boleh menggunakan judul kegiatan.',
+            ]);
+        }
 
         // Resolusi Tahap Dokumentasi
         if ($request->filled('tahap_id')) {
@@ -68,9 +85,59 @@ class FotoDokumentasiController extends Controller
             'storage_path' => $storagePath,
             'file_size' => $file->getSize(),
             'uploaded_by' => $request->user()->id,
+            'progress_percentage' => $request->integer('progress_percentage'),
+            'keterangan' => $request->input('keterangan'),
         ]);
 
         return redirect()->back()->with('status', 'Foto dokumentasi kegiatan berhasil diupload.');
+    }
+
+    public function storeTahap(Request $request, Kegiatan $kegiatan): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_tahap' => ['required', 'string', 'max:150'],
+        ]);
+
+        $namaTahap = trim($validated['nama_tahap']);
+        if ($this->tahapMengandungNamaKegiatan($namaTahap, $kegiatan)) {
+            throw ValidationException::withMessages([
+                'nama_tahap' => 'Nama tahap tidak boleh menggunakan judul kegiatan.',
+            ]);
+        }
+        if ($kegiatan->tahapDokumentasis()->where('nama_tahap', $namaTahap)->exists()) {
+            throw ValidationException::withMessages(['nama_tahap' => 'Nama tahap sudah digunakan pada kegiatan ini.']);
+        }
+
+        $jumlahTahap = $kegiatan->tahapDokumentasis()->count();
+        if ($jumlahTahap < 3) {
+            foreach (['Tahap 1', 'Tahap 2', 'Tahap 3'] as $namaTahapDefault) {
+                $kegiatan->tahapDokumentasis()->firstOrCreate(['nama_tahap' => $namaTahapDefault]);
+            }
+        }
+
+        if ($kegiatan->tahapDokumentasis()->where('nama_tahap', $namaTahap)->exists()) {
+            return redirect()->back()->with('status', 'Tahap dokumentasi berhasil ditambahkan.');
+        }
+
+        $kegiatan->tahapDokumentasis()->create(['nama_tahap' => $namaTahap]);
+
+        return redirect()->back()->with('status', 'Tahap dokumentasi berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, Kegiatan $kegiatan, FotoDokumentasi $foto): RedirectResponse
+    {
+        if (!$this->validateFotoOwnership($foto, $kegiatan)) {
+            return redirect()->back()->with('error', 'Permintaan perubahan foto tidak valid.');
+        }
+
+        $validated = $request->validate([
+            'progress_percentage' => ['required', 'integer', 'between:0,100'],
+            'keterangan' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $foto->update($validated);
+
+        return redirect()->back()->with('status', 'Informasi foto dokumentasi berhasil diperbarui.');
     }
 
     /**

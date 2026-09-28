@@ -108,6 +108,49 @@ class KegiatanJenisBelanjaTest extends TestCase
         $response->assertSee('Kegiatan Uji Alokasi Belanja');
     }
 
+    public function test_detail_kegiatan_contains_jenis_belanja_checklist_and_document_management(): void
+    {
+        $this->actingAs($this->user)->post("/kegiatan/{$this->kegiatan->id}/jenis-belanja", [
+            'jenis_belanja_id' => $this->jenisBelanjaAtk->id,
+        ]);
+
+        $allocation = KegiatanJenisBelanja::where('kegiatan_id', $this->kegiatan->id)->firstOrFail();
+        $checklist = ChecklistKegiatan::where('kegiatan_jenis_belanja_id', $allocation->id)->firstOrFail();
+
+        $jenisBelanjaMakan = JenisBelanja::create([
+            'nama_jenis_belanja' => 'Belanja Makan Minum',
+        ]);
+        TemplateKelengkapan::create([
+            'jenis_belanja_id' => $jenisBelanjaMakan->id,
+            'nama_dokumen' => 'Daftar Penerima Makan',
+            'is_wajib' => true,
+            'urutan' => 1,
+        ]);
+        $this->actingAs($this->user)->post("/kegiatan/{$this->kegiatan->id}/jenis-belanja", [
+            'jenis_belanja_id' => $jenisBelanjaMakan->id,
+        ]);
+        $allocationMakan = KegiatanJenisBelanja::where('kegiatan_id', $this->kegiatan->id)
+            ->where('jenis_belanja_id', $jenisBelanjaMakan->id)
+            ->firstOrFail();
+        $checklistMakan = ChecklistKegiatan::where('kegiatan_jenis_belanja_id', $allocationMakan->id)->firstOrFail();
+
+        $response = $this->actingAs($this->user)->get(route('kegiatan.show', $this->kegiatan));
+
+        $response->assertOk();
+        $response->assertSee('Belanja ATK Desa');
+        $response->assertSee('Belanja Makan Minum');
+        $response->assertSee('Nota Pembelian ATK');
+        $response->assertSee('Daftar Penerima Makan');
+        $response->assertSee('Dokumen SPJ');
+        $response->assertSee('Tandai Lengkap');
+        $response->assertSee(route('checklist.update', [$this->kegiatan, $checklist]), false);
+        $response->assertSee(route('checklist.update', [$this->kegiatan, $checklistMakan]), false);
+        $response->assertSee(route('dokumen.store', [$this->kegiatan, $checklist]), false);
+        $response->assertSee(route('kegiatan.jenis-belanja.destroy', [$this->kegiatan, $allocation]), false);
+        $response->assertDontSee('href="' . route('kegiatan.jenis-belanja.index', $this->kegiatan) . '"', false);
+        $response->assertDontSee('href="' . route('checklist.index', $this->kegiatan) . '"', false);
+    }
+
     public function test_already_allocated_jenis_belanja_not_shown_in_available_dropdown(): void
     {
         KegiatanJenisBelanja::create([

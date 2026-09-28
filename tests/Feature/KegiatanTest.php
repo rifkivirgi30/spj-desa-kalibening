@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Bidang;
+use App\Models\FotoDokumentasi;
 use App\Models\Kegiatan;
+use App\Models\TahapDokumentasi;
 use App\Models\User;
 use Database\Seeders\BidangSeeder;
 use Database\Seeders\UserSeeder;
@@ -202,6 +204,52 @@ class KegiatanTest extends TestCase
         $response->assertViewIs('kegiatan.show');
         $response->assertSee('Detail Pelatihan Komputer Desa');
         $response->assertSee($this->user->name);
+        $response->assertSee('Jenis Belanja');
+        $response->assertSee('Tahap Awal');
+        $response->assertSee('Pelaksanaan');
+        $response->assertSee('Tahap Akhir');
+        $this->assertSame(0, substr_count($response->getContent(), 'min-w-0 rounded-xl border border-slate-200 bg-slate-50/60 overflow-hidden'));
+        $response->assertSee('Belum ditetapkan');
+        $response->assertSee('Seluruh Jenis Belanja yang terdaftar pada sistem sudah dialokasikan ke kegiatan ini.');
+        $response->assertDontSee('href="' . route('kegiatan.jenis-belanja.index', $kegiatan) . '"', false);
+        $response->assertDontSee('href="' . route('checklist.index', $kegiatan) . '"', false);
+        $this->assertSame(1, substr_count($response->getContent(), 'action="' . route('foto.store', $kegiatan) . '"'));
+        $this->assertSame(1, substr_count($response->getContent(), 'name="file_foto"'));
+        $response->assertSee('Ambil Foto');
+        $response->assertSee('Pilih Foto');
+        $response->assertSee('alt="Preview foto dokumentasi"', false);
+        $response->assertSee("setAttribute('capture', 'environment')", false);
+        $this->assertStringNotContainsString('name="file_foto" multiple', $response->getContent());
+    }
+
+    public function test_activity_name_is_not_used_as_a_documentation_stage_option(): void
+    {
+        $kegiatan = Kegiatan::create([
+            'bidang_id' => Bidang::first()->id,
+            'nama_kegiatan' => 'Pembelian Bahan Material Pembangunan Jalan Dusun Karanggondang',
+            'tahun' => 2026,
+            'status_kegiatan' => 'Berlangsung',
+            'created_by' => $this->user->id,
+        ]);
+        $tahap = TahapDokumentasi::create([
+            'kegiatan_id' => $kegiatan->id,
+            'nama_tahap' => 'Pembelian Bahan Material ' . $kegiatan->nama_kegiatan,
+        ]);
+        FotoDokumentasi::create([
+            'tahap_id' => $tahap->id,
+            'nama_file_original' => 'salah-tahap.jpg',
+            'storage_path' => 'foto-dokumentasi/salah-tahap.jpg',
+            'progress_percentage' => 0,
+        ]);
+
+        $response = $this->actingAs($this->user)->get(route('kegiatan.show', $kegiatan));
+        $response->assertOk();
+        $response->assertSee('<option value="Tahap Awal">Tahap Awal</option>', false);
+        $response->assertSee('<option value="Pelaksanaan">Pelaksanaan</option>', false);
+        $response->assertSee('<option value="Tahap Akhir">Tahap Akhir</option>', false);
+        $namaTahapBermasalah = 'Pembelian Bahan Material ' . $kegiatan->nama_kegiatan;
+        $response->assertDontSee('<option value="' . $namaTahapBermasalah . '">' . $namaTahapBermasalah . '</option>', false);
+        $response->assertDontSee('>' . $namaTahapBermasalah . '</h4>', false);
     }
 
     public function test_authenticated_user_can_view_kegiatan_edit(): void

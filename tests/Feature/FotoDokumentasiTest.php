@@ -133,6 +133,8 @@ class FotoDokumentasiTest extends TestCase
         $response = $this->actingAs($this->user)->post("/kegiatan/{$this->kegiatan->id}/foto", [
             'file_foto' => $file,
             'nama_tahap' => 'Pelaksanaan',
+            'progress_percentage' => 65,
+            'keterangan' => 'Pekerjaan sedang berlangsung',
         ]);
 
         $response->assertRedirect();
@@ -142,6 +144,8 @@ class FotoDokumentasiTest extends TestCase
         $this->assertNotNull($foto);
         $this->assertEquals($this->user->id, $foto->uploaded_by);
         $this->assertEquals($this->tahap->id, $foto->tahap_id);
+        $this->assertEquals(65, $foto->progress_percentage);
+        $this->assertEquals('Pekerjaan sedang berlangsung', $foto->keterangan);
 
         Storage::disk('local')->assertExists($foto->storage_path);
     }
@@ -152,10 +156,207 @@ class FotoDokumentasiTest extends TestCase
 
         $response = $this->actingAs($this->user)->post("/kegiatan/{$this->kegiatan->id}/foto", [
             'file_foto' => $file,
+            'progress_percentage' => 100,
         ]);
 
         $response->assertRedirect();
         $this->assertDatabaseHas('foto_dokumentasis', ['nama_file_original' => 'dokumentasi_hasil.png']);
+    }
+
+    public function test_each_upload_request_accepts_only_one_foto_and_can_add_another_in_a_separate_request(): void
+    {
+        $first = UploadedFile::fake()->image('foto_pertama.jpg');
+        $second = UploadedFile::fake()->image('foto_kedua.jpg');
+
+        $this->actingAs($this->user)->post(route('foto.store', $this->kegiatan), [
+            'file_foto' => $first,
+            'tahap_id' => $this->tahap->id,
+            'progress_percentage' => 0,
+            'keterangan' => 'Dokumentasi awal kegiatan',
+        ])->assertRedirect()->assertSessionHas('status');
+
+        $this->post(route('foto.store', $this->kegiatan), [
+            'file_foto' => $second,
+            'tahap_id' => $this->tahap->id,
+            'progress_percentage' => 25,
+            'keterangan' => 'Persiapan kegiatan',
+        ])->assertRedirect()->assertSessionHas('status');
+
+        $this->assertDatabaseHas('foto_dokumentasis', [
+            'nama_file_original' => 'foto_pertama.jpg',
+            'progress_percentage' => 0,
+            'keterangan' => 'Dokumentasi awal kegiatan',
+        ]);
+        $this->assertDatabaseHas('foto_dokumentasis', [
+            'nama_file_original' => 'foto_kedua.jpg',
+            'progress_percentage' => 25,
+            'keterangan' => 'Persiapan kegiatan',
+        ]);
+    }
+
+    public function test_upload_rejects_an_array_of_multiple_fotos(): void
+    {
+        $files = [
+            UploadedFile::fake()->image('foto_pertama.jpg'),
+            UploadedFile::fake()->image('foto_kedua.jpg'),
+        ];
+
+        $this->actingAs($this->user)->post(route('foto.store', $this->kegiatan), [
+            'file_foto' => $files,
+            'tahap_id' => $this->tahap->id,
+            'progress_percentage' => 0,
+        ])->assertSessionHasErrors('file_foto');
+
+        $this->assertDatabaseCount('foto_dokumentasis', 0);
+    }
+
+    public function test_authenticated_user_can_update_foto_progress_and_caption(): void
+    {
+        $foto = FotoDokumentasi::create([
+            'tahap_id' => $this->tahap->id,
+            'nama_file_original' => 'progres.jpg',
+            'storage_path' => 'foto-dokumentasi/progres.jpg',
+            'uploaded_by' => $this->user->id,
+        ]);
+
+        $this->actingAs($this->user)->put(route('foto.update', [$this->kegiatan, $foto]), [
+            'progress_percentage' => 45,
+            'keterangan' => 'Pondasi selesai',
+        ])->assertRedirect()->assertSessionHas('status');
+
+        $this->assertDatabaseHas('foto_dokumentasis', [
+            'id' => $foto->id,
+            'progress_percentage' => 45,
+            'keterangan' => 'Pondasi selesai',
+        ]);
+    }
+
+    public function test_user_cannot_update_foto_from_another_kegiatan(): void
+    {
+        $otherKegiatan = Kegiatan::create([
+            'bidang_id' => $this->kegiatan->bidang_id,
+            'nama_kegiatan' => 'Kegiatan Lain',
+            'tahun' => 2026,
+            'status_kegiatan' => 'Berlangsung',
+            'created_by' => $this->user->id,
+        ]);
+        $otherTahap = TahapDokumentasi::create([
+            'kegiatan_id' => $otherKegiatan->id,
+            'nama_tahap' => 'Tahap Lain',
+        ]);
+        $foto = FotoDokumentasi::create([
+            'tahap_id' => $otherTahap->id,
+            'nama_file_original' => 'private.jpg',
+            'storage_path' => 'foto-dokumentasi/private.jpg',
+            'uploaded_by' => $this->user->id,
+        ]);
+
+        $this->actingAs($this->user)->put(route('foto.update', [$this->kegiatan, $foto]), [
+            'progress_percentage' => 90,
+            'keterangan' => 'Tidak boleh berubah',
+        ])->assertSessionHas('error');
+
+        $this->assertDatabaseHas('foto_dokumentasis', ['id' => $foto->id, 'progress_percentage' => 0]);
+    }
+
+    public function test_user_can_add_documentation_stage(): void
+    {
+        $this->actingAs($this->user)->post(route('tahap-dokumentasi.store', $this->kegiatan), [
+            'nama_tahap' => 'Tahap Tambahan',
+        ])->assertRedirect()->assertSessionHas('status');
+
+        $this->assertDatabaseHas('tahap_dokumentasis', [
+            'kegiatan_id' => $this->kegiatan->id,
+            'nama_tahap' => 'Tahap Tambahan',
+        ]);
+        $this->assertGreaterThanOrEqual(3, $this->kegiatan->tahapDokumentasis()->count());
+
+        $detail = $this->get(route('kegiatan.show', $this->kegiatan));
+        $detail->assertSee('<option value="Tahap Tambahan">Tahap Tambahan</option>', false);
+        $detail->assertDontSee('>Tahap Tambahan</h4>', false);
+    }
+
+    public function test_activity_title_cannot_be_added_as_a_documentation_stage(): void
+    {
+        $namaTahap = 'Label Tahap ' . $this->kegiatan->nama_kegiatan;
+
+        $this->actingAs($this->user)->post(route('tahap-dokumentasi.store', $this->kegiatan), [
+            'nama_tahap' => $namaTahap,
+        ])->assertSessionHasErrors('nama_tahap');
+
+        $this->assertDatabaseMissing('tahap_dokumentasis', [
+            'kegiatan_id' => $this->kegiatan->id,
+            'nama_tahap' => $namaTahap,
+        ]);
+    }
+
+    public function test_upload_cannot_create_a_stage_from_the_activity_title(): void
+    {
+        $file = UploadedFile::fake()->image('kegiatan.jpg');
+        $namaTahap = 'Pembelian Bahan Material ' . $this->kegiatan->nama_kegiatan;
+
+        $this->actingAs($this->user)->post(route('foto.store', $this->kegiatan), [
+            'file_foto' => $file,
+            'nama_tahap' => $namaTahap,
+            'progress_percentage' => 25,
+            'keterangan' => 'Uji label tahap',
+        ])->assertSessionHasErrors('nama_tahap');
+
+        $this->assertDatabaseMissing('tahap_dokumentasis', [
+            'kegiatan_id' => $this->kegiatan->id,
+            'nama_tahap' => $namaTahap,
+        ]);
+        $this->assertDatabaseMissing('foto_dokumentasis', ['nama_file_original' => 'kegiatan.jpg']);
+    }
+
+    public function test_detail_shows_only_stages_that_have_uploaded_photos(): void
+    {
+        $foto = FotoDokumentasi::create([
+            'tahap_id' => $this->tahap->id,
+            'nama_file_original' => 'pelaksanaan.jpg',
+            'storage_path' => 'foto-dokumentasi/pelaksanaan.jpg',
+            'uploaded_by' => null,
+            'file_size' => 128000,
+            'progress_percentage' => 50,
+            'keterangan' => 'Kegiatan berjalan',
+        ]);
+
+        $response = $this->actingAs($this->user)->get(route('kegiatan.show', $this->kegiatan));
+
+        $response->assertOk();
+        $response->assertSee('Pelaksanaan');
+        $response->assertSee('50%');
+        $response->assertSee('Kegiatan berjalan');
+        $response->assertSee('pelaksanaan.jpg');
+        $response->assertSee('Lihat');
+        $response->assertSee('Download');
+        $response->assertSee('Hapus');
+        $response->assertSee('Ubah progress/keterangan');
+        $response->assertSee('>Pelaksanaan</h4>', false);
+        $response->assertDontSee('>Tahap Awal</h4>', false);
+        $response->assertDontSee('>Tahap Akhir</h4>', false);
+        $this->assertSame(1, substr_count($response->getContent(), 'action="' . route('foto.store', $this->kegiatan) . '"'));
+    }
+
+    public function test_each_documentation_photo_has_its_stage_heading_and_uses_three_column_grid(): void
+    {
+        foreach (range(1, 4) as $number) {
+            FotoDokumentasi::create([
+                'tahap_id' => $this->tahap->id,
+                'nama_file_original' => "foto_{$number}.jpg",
+                'storage_path' => "foto-dokumentasi/foto_{$number}.jpg",
+                'uploaded_by' => $this->user->id,
+                'progress_percentage' => $number * 20,
+            ]);
+        }
+
+        $response = $this->actingAs($this->user)->get(route('kegiatan.show', $this->kegiatan));
+
+        $response->assertOk();
+        $html = $response->getContent();
+        $this->assertSame(4, substr_count($html, '<article class="min-w-0 rounded-lg border border-slate-200 bg-white overflow-hidden">'));
+        $this->assertSame(4, substr_count($html, '<h4 class="font-extrabold text-white tracking-wide">Pelaksanaan</h4>'));
+        $this->assertStringContainsString('grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start', $html);
     }
 
     public function test_upload_rejects_pdf_files(): void
@@ -376,6 +577,7 @@ class FotoDokumentasiTest extends TestCase
 
         $this->actingAs($this->user)->post("/kegiatan/{$this->kegiatan->id}/foto", [
             'file_foto' => $file,
+            'progress_percentage' => 0,
         ]);
 
         $this->assertDatabaseHas('checklist_kegiatans', [
@@ -390,6 +592,7 @@ class FotoDokumentasiTest extends TestCase
 
         $this->actingAs($this->user)->post("/kegiatan/{$this->kegiatan->id}/foto", [
             'file_foto' => $file,
+            'progress_percentage' => 0,
         ]);
 
         $this->assertDatabaseHas('checklist_kegiatans', [

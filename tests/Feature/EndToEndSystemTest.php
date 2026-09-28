@@ -345,6 +345,7 @@ class EndToEndSystemTest extends TestCase
         $resUpload = $this->post("/kegiatan/{$kegiatan->id}/foto", [
             'file_foto' => $photo,
             'nama_tahap' => 'Pembersihan Awal',
+            'progress_percentage' => 0,
         ]);
         $resUpload->assertSessionHas('status');
 
