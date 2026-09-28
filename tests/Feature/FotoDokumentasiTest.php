@@ -231,6 +231,41 @@ class FotoDokumentasiTest extends TestCase
         ]);
     }
 
+    public function test_authenticated_user_can_edit_foto_stage_progress_and_caption_without_changing_file(): void
+    {
+        $tahapBaru = TahapDokumentasi::create([
+            'kegiatan_id' => $this->kegiatan->id,
+            'nama_tahap' => 'Tahap Tambahan',
+        ]);
+        $foto = FotoDokumentasi::create([
+            'tahap_id' => $this->tahap->id,
+            'nama_file_original' => 'dokumentasi.jpg',
+            'storage_path' => 'foto-dokumentasi/dokumentasi-aman.jpg',
+            'uploaded_by' => $this->user->id,
+            'progress_percentage' => 10,
+            'keterangan' => 'Keterangan lama',
+        ]);
+
+        $this->actingAs($this->user)->put(route('foto.update', [$this->kegiatan, $foto]), [
+            'tahap_id' => $tahapBaru->id,
+            'progress_percentage' => 75,
+            'keterangan' => 'Keterangan baru',
+        ])->assertRedirect()->assertSessionHas('status');
+
+        $this->assertDatabaseHas('foto_dokumentasis', [
+            'id' => $foto->id,
+            'tahap_id' => $tahapBaru->id,
+            'progress_percentage' => 75,
+            'keterangan' => 'Keterangan baru',
+            'nama_file_original' => 'dokumentasi.jpg',
+            'storage_path' => 'foto-dokumentasi/dokumentasi-aman.jpg',
+        ]);
+
+        $detail = $this->get(route('kegiatan.show', $this->kegiatan));
+        $detail->assertSee('>Tahap Tambahan</h4>', false);
+        $detail->assertDontSee('>Pelaksanaan</h4>', false);
+    }
+
     public function test_user_cannot_update_foto_from_another_kegiatan(): void
     {
         $otherKegiatan = Kegiatan::create([
@@ -331,7 +366,9 @@ class FotoDokumentasiTest extends TestCase
         $response->assertSee('Lihat');
         $response->assertSee('Download');
         $response->assertSee('Hapus');
-        $response->assertSee('Ubah progress/keterangan');
+        $response->assertSee('>Edit</summary>', false);
+        $response->assertSee('name="tahap_id"', false);
+        $response->assertSee('<option value="' . $this->tahap->id . '" selected>', false);
         $response->assertSee('>Pelaksanaan</h4>', false);
         $response->assertDontSee('>Tahap Awal</h4>', false);
         $response->assertDontSee('>Tahap Akhir</h4>', false);

@@ -33,6 +33,14 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('kegiatan.pdf-keseluruhan.view', $kegiatan) }}" target="_blank" rel="noopener"
+                    class="inline-flex items-center px-3 py-2 border border-blue-200 text-xs font-semibold rounded-xl text-blue-800 bg-blue-50 hover:bg-blue-100 transition shadow-2xs">
+                    Lihat Keseluruhan
+                </a>
+                <a href="{{ route('kegiatan.pdf-keseluruhan.download', $kegiatan) }}"
+                    class="inline-flex items-center px-3 py-2 border border-emerald-200 text-xs font-semibold rounded-xl text-[#14532D] bg-emerald-50 hover:bg-emerald-100 transition shadow-2xs">
+                    Download Keseluruhan
+                </a>
                 <a href="{{ route('kegiatan.edit', $kegiatan) }}"
                     class="inline-flex items-center px-3 py-2 border border-slate-300 text-xs font-semibold rounded-xl text-slate-700 bg-white hover:bg-slate-50 transition shadow-2xs space-x-1">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -259,9 +267,24 @@
                                                 </form>
                                             </div>
                                             <details class="border-t border-slate-100 pt-2">
-                                                <summary class="cursor-pointer font-semibold text-slate-700">Ubah progress/keterangan</summary>
+                                                <summary class="cursor-pointer font-semibold text-slate-700">Edit</summary>
                                                 <form action="{{ route('foto.update', [$kegiatan, $foto]) }}" method="POST" class="mt-2 space-y-2">
                                                     @csrf @method('PUT')
+                                                    <label class="block">Tahap
+                                                        <select name="tahap_id" required class="w-full text-xs border border-slate-300 rounded-lg p-2.5 bg-white">
+                                                            @foreach ($storedStages as $stage)
+                                                                @php
+                                                                    $labelTahapEdit = match ($stage->nama_tahap) {
+                                                                        'Tahap 1' => 'Tahap Awal',
+                                                                        'Tahap 2' => 'Pelaksanaan',
+                                                                        'Tahap 3' => 'Tahap Akhir',
+                                                                        default => $stage->nama_tahap,
+                                                                    };
+                                                                @endphp
+                                                                <option value="{{ $stage->id }}" @selected($stage->id === $foto->tahap_id)>{{ $labelTahapEdit }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </label>
                                                     <label class="block">Progress (%)
                                                         <input type="number" name="progress_percentage" min="0" max="100" value="{{ $foto->progress_percentage }}" required class="mt-1 w-full border border-slate-300 rounded-lg p-2">
                                                     </label>

@@ -6,6 +6,7 @@ use App\Http\Controllers\ChecklistKegiatanController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenSpjController;
 use App\Http\Controllers\FotoDokumentasiController;
+use App\Http\Controllers\KegiatanPdfController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\KegiatanJenisBelanjaController;
 use App\Http\Controllers\Master\BidangController;
@@ -25,6 +26,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/kegiatan/{kegiatan}/dokumen-keseluruhan/view', [KegiatanPdfController::class, 'view'])
+        ->name('kegiatan.pdf-keseluruhan.view');
+    Route::get('/kegiatan/{kegiatan}/dokumen-keseluruhan/download', [KegiatanPdfController::class, 'download'])
+        ->name('kegiatan.pdf-keseluruhan.download');
 
     Route::prefix('master')->name('master.')->group(function () {
         Route::resource('bidang', BidangController::class);

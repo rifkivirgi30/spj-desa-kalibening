@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -131,9 +132,24 @@ class FotoDokumentasiController extends Controller
         }
 
         $validated = $request->validate([
+            'tahap_id' => [
+                'sometimes',
+                'required',
+                'integer',
+                Rule::exists('tahap_dokumentasis', 'id')->where('kegiatan_id', $kegiatan->id),
+            ],
             'progress_percentage' => ['required', 'integer', 'between:0,100'],
             'keterangan' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        if (isset($validated['tahap_id'])) {
+            $tahap = $kegiatan->tahapDokumentasis()->findOrFail($validated['tahap_id']);
+            if ($this->tahapMengandungNamaKegiatan($tahap->nama_tahap, $kegiatan)) {
+                throw ValidationException::withMessages([
+                    'tahap_id' => 'Nama tahap tidak boleh menggunakan judul kegiatan.',
+                ]);
+            }
+        }
 
         $foto->update($validated);
 
