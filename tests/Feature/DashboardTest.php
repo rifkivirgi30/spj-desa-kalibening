@@ -109,6 +109,34 @@ class DashboardTest extends TestCase
         $response->assertViewHas('totalAnggaran');
     }
 
+    public function test_total_anggaran_uses_anggaran_tetap_and_ignores_anggaran_awal_and_null(): void
+    {
+        $user = User::factory()->create();
+        $bidang = Bidang::create(['nama_bidang' => 'Bidang Anggaran Dashboard']);
+
+        foreach ([
+            ['Kegiatan Anggaran Tetap A', 10000000, 7000000],
+            ['Kegiatan Anggaran Tetap B', 20000000, 5000000],
+            ['Kegiatan Tanpa Anggaran Tetap', 30000000, null],
+        ] as [$nama, $anggaranAwal, $anggaranTetap]) {
+            Kegiatan::create([
+                'bidang_id' => $bidang->id,
+                'nama_kegiatan' => $nama,
+                'tahun' => 2026,
+                'anggaran_awal' => $anggaranAwal,
+                'anggaran' => $anggaranTetap,
+                'status_kegiatan' => 'Berlangsung',
+                'created_by' => $user->id,
+            ]);
+        }
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertViewHas('totalAnggaran', 12000000);
+        $response->assertSee('—');
+    }
+
     // 6. Total dan completed checklist dihitung benar
     public function test_total_and_completed_checklist_metrics_are_calculated_correctly(): void
     {

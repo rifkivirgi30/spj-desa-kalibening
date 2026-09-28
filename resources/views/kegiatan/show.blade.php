@@ -208,6 +208,16 @@
             </div>
 
             <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
+                <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Anggaran Awal:</dt>
+                <dd class="font-bold text-slate-900 text-sm mt-0.5">{{ $kegiatan->anggaran_awal !== null ? 'Rp ' . number_format($kegiatan->anggaran_awal, 0, ',', '.') : '-' }}</dd>
+            </div>
+
+            <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
+                <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Anggaran Tetap:</dt>
+                <dd class="font-bold text-slate-900 text-sm mt-0.5">{{ $kegiatan->anggaran !== null ? 'Rp ' . number_format($kegiatan->anggaran, 0, ',', '.') : '-' }}</dd>
+            </div>
+
+            <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200/80">
                 <dt class="text-slate-500 font-semibold uppercase tracking-wider text-[11px]">Periode Pelaksanaan:</dt>
                 <dd class="font-bold text-slate-900 text-sm mt-0.5">
                     @if ($kegiatan->tanggal_mulai && $kegiatan->tanggal_selesai)

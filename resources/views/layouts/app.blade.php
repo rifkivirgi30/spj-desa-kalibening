@@ -35,6 +35,20 @@
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
             background-color: #F8FAFC;
         }
+
+        #anggaran_awal::-webkit-inner-spin-button,
+        #anggaran_awal::-webkit-outer-spin-button,
+        #anggaran::-webkit-inner-spin-button,
+        #anggaran::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        #anggaran_awal,
+        #anggaran {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
     </style>
 </head>
 <body class="h-full bg-[#F8FAFC] text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
@@ -231,6 +245,12 @@
             backdrop.classList.toggle('hidden');
         }
     }
+
+    document.querySelectorAll('#anggaran_awal, #anggaran').forEach((input) => {
+        input.addEventListener('wheel', (event) => {
+            event.preventDefault();
+        }, { passive: false });
+    });
 </script>
 </body>
 </html>

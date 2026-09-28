@@ -193,6 +193,8 @@ class KegiatanController extends Controller
             'tahun' => ['required', 'integer', 'min:2000', 'max:2100'],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+            'anggaran_awal' => ['required', 'integer', 'min:0'],
+            'anggaran' => ['nullable', 'integer', 'min:0'],
             'status_kegiatan' => ['required', Rule::in(['Direncanakan', 'Berlangsung', 'Selesai'])],
             'deskripsi' => ['nullable', 'string'],
         ]);
@@ -243,6 +245,8 @@ class KegiatanController extends Controller
             'tahun' => ['required', 'integer', 'min:2000', 'max:2100'],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+            'anggaran_awal' => ['required', 'integer', 'min:0'],
+            'anggaran' => ['nullable', 'integer', 'min:0'],
             'status_kegiatan' => ['required', Rule::in(['Direncanakan', 'Berlangsung', 'Selesai'])],
             'deskripsi' => ['nullable', 'string'],
         ]);

@@ -244,6 +244,7 @@
                         <th class="py-3.5 px-4">Nama Kegiatan</th>
                         <th class="py-3.5 px-4">Bidang</th>
                         <th class="py-3.5 px-4 text-center">Tahun</th>
+                        <th class="py-3.5 px-4 text-right">Anggaran Tetap</th>
                         <th class="py-3.5 px-4 text-center">Status Kegiatan</th>
                         <th class="py-3.5 px-4 text-center">Progress SPJ</th>
                         <th class="py-3.5 px-4 text-center">Arsip</th>
@@ -264,6 +265,7 @@
                             </td>
                             <td class="py-3.5 px-4 text-slate-700 font-medium">{{ $kegiatan->bidang->nama_bidang ?? '-' }}</td>
                             <td class="py-3.5 px-4 text-center font-bold text-slate-800">{{ $kegiatan->tahun }}</td>
+                            <td class="py-3.5 px-4 text-right font-semibold text-slate-800 whitespace-nowrap">{{ $kegiatan->anggaran !== null ? 'Rp ' . number_format($kegiatan->anggaran, 0, ',', '.') : '-' }}</td>
                             <td class="py-3.5 px-4 text-center">
                                 @if ($kegiatan->status_kegiatan === 'Direncanakan')
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">

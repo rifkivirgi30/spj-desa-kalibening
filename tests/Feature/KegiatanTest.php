@@ -163,6 +163,7 @@ class KegiatanTest extends TestCase
             'nama_kegiatan' => 'Pembangunan Talud Desa Kalibening',
             'bidang_id' => $bidang->id,
             'tahun' => 2026,
+            'anggaran_awal' => 10000000,
             'tanggal_mulai' => '2026-03-01',
             'tanggal_selesai' => '2026-04-15',
             'status_kegiatan' => 'Berlangsung',
@@ -239,6 +240,8 @@ class KegiatanTest extends TestCase
             'nama_kegiatan' => 'Setelah Perubahan Nama',
             'bidang_id' => $bidang2->id,
             'tahun' => 2026,
+            'anggaran_awal' => 12000000,
+            'anggaran' => 12000000,
             'tanggal_mulai' => '2026-01-05',
             'tanggal_selesai' => '2026-01-20',
             'status_kegiatan' => 'Berlangsung',
@@ -254,6 +257,60 @@ class KegiatanTest extends TestCase
             'status_kegiatan' => 'Berlangsung',
             'created_by' => $this->user->id,
         ]);
+    }
+
+    public function test_anggaran_awal_dan_anggaran_dapat_diisi_dan_diedit_secara_terpisah(): void
+    {
+        $bidang = Bidang::first();
+        $payload = [
+            'nama_kegiatan' => 'Kegiatan Uji Anggaran',
+            'bidang_id' => $bidang->id,
+            'tahun' => 2026,
+            'tanggal_mulai' => '2026-03-01',
+            'tanggal_selesai' => '2026-03-15',
+            'status_kegiatan' => 'Direncanakan',
+            'anggaran_awal' => 10000000,
+        ];
+
+        $this->actingAs($this->user)->post('/kegiatan', $payload)->assertSessionHasNoErrors();
+
+        $kegiatan = Kegiatan::where('nama_kegiatan', 'Kegiatan Uji Anggaran')->firstOrFail();
+        $this->assertSame(10000000, $kegiatan->anggaran_awal);
+        $this->assertNull($kegiatan->anggaran);
+
+        $payloadDenganAnggaranTetap = array_merge($payload, [
+            'nama_kegiatan' => 'Kegiatan Dengan Anggaran Tetap',
+            'anggaran' => 9000000,
+        ]);
+        $this->post('/kegiatan', $payloadDenganAnggaranTetap)->assertSessionHasNoErrors();
+        $kegiatanDenganAnggaranTetap = Kegiatan::where('nama_kegiatan', 'Kegiatan Dengan Anggaran Tetap')->firstOrFail();
+        $this->assertSame(10000000, $kegiatanDenganAnggaranTetap->anggaran_awal);
+        $this->assertSame(9000000, $kegiatanDenganAnggaranTetap->anggaran);
+
+        $this->put("/kegiatan/{$kegiatan->id}", array_merge($payload, [
+            'anggaran_awal' => 11000000,
+            'anggaran' => 13000000,
+        ]))->assertSessionHasNoErrors();
+        $kegiatan->refresh();
+        $this->assertSame(11000000, $kegiatan->anggaran_awal);
+        $this->assertSame(13000000, $kegiatan->anggaran);
+
+        $payload['nama_kegiatan'] = 'Kegiatan Anggaran Awal Saja';
+        $this->post('/kegiatan', $payload)->assertSessionHasNoErrors();
+        $kegiatanTanpaAnggaranTetap = Kegiatan::where('nama_kegiatan', 'Kegiatan Anggaran Awal Saja')->firstOrFail();
+        $this->assertNull($kegiatanTanpaAnggaranTetap->anggaran);
+
+        $this->put("/kegiatan/{$kegiatanTanpaAnggaranTetap->id}", array_merge($payload, [
+            'anggaran' => 5000000,
+        ]))->assertSessionHasNoErrors();
+        $kegiatanTanpaAnggaranTetap->refresh();
+        $this->assertSame(10000000, $kegiatanTanpaAnggaranTetap->anggaran_awal);
+        $this->assertSame(5000000, $kegiatanTanpaAnggaranTetap->anggaran);
+
+        $this->put("/kegiatan/{$kegiatanTanpaAnggaranTetap->id}", array_merge($payload, [
+            'anggaran' => '',
+        ]))->assertSessionHasNoErrors();
+        $this->assertNull($kegiatanTanpaAnggaranTetap->fresh()->anggaran);
     }
 
     public function test_authenticated_user_can_delete_kegiatan(): void
@@ -281,6 +338,7 @@ class KegiatanTest extends TestCase
             'nama_kegiatan' => 'Kegiatan Uji Created By',
             'bidang_id' => $bidang->id,
             'tahun' => 2026,
+            'anggaran_awal' => 1000000,
             'tanggal_mulai' => '2026-01-01',
             'tanggal_selesai' => '2026-01-05',
             'status_kegiatan' => 'Direncanakan',
@@ -300,6 +358,7 @@ class KegiatanTest extends TestCase
             'nama_kegiatan' => 'Kegiatan Override Attempt',
             'bidang_id' => $bidang->id,
             'tahun' => 2026,
+            'anggaran_awal' => 1000000,
             'tanggal_mulai' => '2026-01-01',
             'tanggal_selesai' => '2026-01-05',
             'status_kegiatan' => 'Direncanakan',
@@ -319,6 +378,7 @@ class KegiatanTest extends TestCase
             'nama_kegiatan' => '',
             'bidang_id' => Bidang::first()->id,
             'tahun' => 2026,
+            'anggaran_awal' => 1000000,
             'tanggal_mulai' => '2026-01-01',
             'tanggal_selesai' => '2026-01-05',
             'status_kegiatan' => 'Direncanakan',
@@ -333,6 +393,7 @@ class KegiatanTest extends TestCase
             'nama_kegiatan' => 'Kegiatan Validasi Bidang',
             'bidang_id' => 99999,
             'tahun' => 2026,
+            'anggaran_awal' => 1000000,
             'tanggal_mulai' => '2026-01-01',
             'tanggal_selesai' => '2026-01-05',
             'status_kegiatan' => 'Direncanakan',
@@ -347,6 +408,7 @@ class KegiatanTest extends TestCase
             'nama_kegiatan' => 'Kegiatan Validasi Tahun',
             'bidang_id' => Bidang::first()->id,
             'tahun' => 1900,
+            'anggaran_awal' => 1000000,
             'tanggal_mulai' => '2026-01-01',
             'tanggal_selesai' => '2026-01-05',
             'status_kegiatan' => 'Direncanakan',
@@ -361,6 +423,7 @@ class KegiatanTest extends TestCase
             'nama_kegiatan' => 'Kegiatan Status Invalid',
             'bidang_id' => Bidang::first()->id,
             'tahun' => 2026,
+            'anggaran_awal' => 1000000,
             'tanggal_mulai' => '2026-01-01',
             'tanggal_selesai' => '2026-01-05',
             'status_kegiatan' => 'StatusPalsu',
@@ -375,6 +438,7 @@ class KegiatanTest extends TestCase
             'nama_kegiatan' => 'Kegiatan Tanggal Salah',
             'bidang_id' => Bidang::first()->id,
             'tahun' => 2026,
+            'anggaran_awal' => 1000000,
             'tanggal_mulai' => '2026-02-10',
             'tanggal_selesai' => '2026-02-01',
             'status_kegiatan' => 'Direncanakan',

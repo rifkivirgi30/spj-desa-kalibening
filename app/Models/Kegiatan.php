@@ -19,12 +19,16 @@ class Kegiatan extends Model
         'tanggal_selesai',
         'deskripsi',
         'status_kegiatan',
+        'anggaran',
+        'anggaran_awal',
         'is_archived',
         'created_by',
     ];
 
     protected $casts = [
         'tahun' => 'integer',
+        'anggaran' => 'integer',
+        'anggaran_awal' => 'integer',
         'tanggal_mulai' => 'date',
         'tanggal_selesai' => 'date',
         'is_archived' => 'boolean',

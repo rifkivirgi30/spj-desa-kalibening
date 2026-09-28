@@ -307,7 +307,7 @@
                                     </span>
                                 </td>
                                 <td class="p-4 text-right font-bold text-slate-900">
-                                    Rp {{ number_format($kegiatan->anggaran ?? 0, 0, ',', '.') }}
+                                    {{ $kegiatan->anggaran !== null ? 'Rp ' . number_format($kegiatan->anggaran, 0, ',', '.') : '—' }}
                                 </td>
                                 <td class="p-4 text-center">
                                     <div class="flex items-center justify-center space-x-2">

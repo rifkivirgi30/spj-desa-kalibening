@@ -77,6 +77,29 @@
                     </div>
                 </div>
 
+                <div>
+                    <label for="anggaran_awal" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Anggaran Awal (Rp) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="number" name="anggaran_awal" id="anggaran_awal" value="{{ old('anggaran_awal') }}" min="0" step="1" required
+                        class="w-full px-3.5 py-2.5 text-sm border rounded-xl outline-none transition-all focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D] @error('anggaran_awal') border-rose-400 bg-rose-50/40 @else border-slate-300 bg-white @enderror">
+                    <p class="text-xs text-slate-500 mt-1">Anggaran awal kegiatan.</p>
+                    @error('anggaran_awal')
+                        <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="anggaran" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Anggaran Tetap (Rp)
+                    </label>
+                    <input type="number" name="anggaran" id="anggaran" value="{{ old('anggaran') }}" min="0" step="1"
+                        class="w-full px-3.5 py-2.5 text-sm border rounded-xl outline-none transition-all focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D] @error('anggaran') border-rose-400 bg-rose-50/40 @else border-slate-300 bg-white @enderror">
+                    @error('anggaran')
+                        <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <!-- Section 2: Pelaksanaan & Status -->
                 <div class="space-y-4 pt-2">
                     <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider pb-2 border-b border-slate-100">Pelaksanaan & Status</h3>

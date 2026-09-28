@@ -551,4 +551,38 @@ class SearchAndFilterTest extends TestCase
         $responseArchived->assertSee('Kegiatan Arsip 2025');
         $responseArchived->assertDontSee('Kegiatan Aktif 2025');
     }
+
+    public function test_filter_anggaran_uses_anggaran_tetap_and_not_anggaran_awal(): void
+    {
+        $bidang = Bidang::create(['nama_bidang' => 'Bidang Anggaran']);
+
+        Kegiatan::create([
+            'bidang_id' => $bidang->id,
+            'nama_kegiatan' => 'Anggaran Sudah Direvisi',
+            'tahun' => 2026,
+            'anggaran_awal' => 10000000,
+            'anggaran' => 12000000,
+            'status_kegiatan' => 'Berlangsung',
+            'created_by' => $this->user->id,
+        ]);
+
+        Kegiatan::create([
+            'bidang_id' => $bidang->id,
+            'nama_kegiatan' => 'Tanpa Anggaran Tetap',
+            'tahun' => 2026,
+            'anggaran_awal' => 0,
+            'anggaran' => null,
+            'status_kegiatan' => 'Berlangsung',
+            'created_by' => $this->user->id,
+        ]);
+
+        $this->actingAs($this->user)->get('/kegiatan?min_anggaran=12000000&max_anggaran=12000000')
+            ->assertSee('Anggaran Sudah Direvisi');
+
+        $this->get('/kegiatan?min_anggaran=10000000&max_anggaran=10000000')
+            ->assertDontSee('Anggaran Sudah Direvisi');
+
+        $this->get('/kegiatan?min_anggaran=0&max_anggaran=0')
+            ->assertDontSee('Tanpa Anggaran Tetap');
+    }
 }
