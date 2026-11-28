@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
+        <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=20261125-2">
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=20261125-2">
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 

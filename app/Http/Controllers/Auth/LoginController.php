@@ -27,7 +27,7 @@ class LoginController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $request->validate([
-            'email' => ['required', 'string', 'email'],
+            'username' => ['required', 'string', 'max:20'],
             'password' => ['required', 'string'],
         ]);
 
@@ -36,16 +36,20 @@ class LoginController extends Controller
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
             throw ValidationException::withMessages([
-                'email' => ["Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik."],
+                'username' => ["Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik."],
             ]);
         }
 
-        $credentials = $request->only('email', 'password');
+        $credentials = $request->only('username', 'password');
         $remember = $request->boolean('remember');
 
         if (Auth::attempt($credentials, $remember)) {
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
+
+            if ($user = Auth::user()) {
+                $request->session()->put('managed_password_hash', $user->getAuthPassword());
+            }
 
             return redirect()->intended(route('dashboard'));
         }
@@ -53,15 +57,15 @@ class LoginController extends Controller
         RateLimiter::hit($throttleKey, 60);
 
         throw ValidationException::withMessages([
-            'email' => ['Kredensial yang Anda masukkan tidak cocok dengan data kami.'],
+            'username' => ['Kredensial yang Anda masukkan tidak cocok dengan data kami.'],
         ]);
     }
 
     /**
-     * Buat throttle key untuk rate limiting berdasarkan email dan IP.
+     * Buat throttle key untuk rate limiting berdasarkan username dan IP.
      */
     protected function throttleKey(Request $request): string
     {
-        return Str::transliterate(Str::lower((string) $request->input('email')) . '|' . $request->ip());
+        return Str::transliterate(Str::lower((string) $request->input('username')) . '|' . $request->ip());
     }
 }

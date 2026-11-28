@@ -3,84 +3,184 @@
 namespace Database\Seeders;
 
 use App\Models\JenisBelanja;
-use App\Models\TemplateKelengkapan;
 use Illuminate\Database\Seeder;
 
 class JenisBelanjaSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $data = [
-            [
-                'nama_jenis_belanja' => 'Belanja ATK',
-                'deskripsi' => 'Pengadaan Alat Tulis Kantor untuk kegiatan desa.',
-                'templates' => [
-                    ['nama_dokumen' => 'Nota/Kuitansi', 'is_wajib' => true, 'urutan' => 1],
-                    ['nama_dokumen' => 'Tanda Terima', 'is_wajib' => true, 'urutan' => 2],
-                    ['nama_dokumen' => 'Daftar Penerima', 'is_wajib' => true, 'urutan' => 3],
-                    ['nama_dokumen' => 'Foto Barang', 'is_wajib' => true, 'urutan' => 4],
-                ],
-            ],
-            [
-                'nama_jenis_belanja' => 'Belanja Cetak',
-                'deskripsi' => 'Penggandaan, pencetakan spanduk, penggandaan modul dan dokumen.',
-                'templates' => [
-                    ['nama_dokumen' => 'Nota/Kuitansi', 'is_wajib' => true, 'urutan' => 1],
-                    ['nama_dokumen' => 'Contoh Hasil Cetak/Desain', 'is_wajib' => true, 'urutan' => 2],
-                    ['nama_dokumen' => 'Bukti Penyerahan', 'is_wajib' => true, 'urutan' => 3],
-                ],
-            ],
-            [
-                'nama_jenis_belanja' => 'Belanja Makan Minum',
-                'deskripsi' => 'Konsumsi snack dan makanan untuk rapat/kegiatan desa.',
-                'templates' => [
-                    ['nama_dokumen' => 'Kuitansi/Nota Konsumsi', 'is_wajib' => true, 'urutan' => 1],
-                    ['nama_dokumen' => 'Daftar Hadir', 'is_wajib' => true, 'urutan' => 2],
-                    ['nama_dokumen' => 'Foto Kegiatan Makan/Minum', 'is_wajib' => true, 'urutan' => 3],
-                ],
-            ],
-            [
-                'nama_jenis_belanja' => 'Belanja Material',
-                'deskripsi' => 'Bahan material fisik untuk sarana dan prasarana desa.',
-                'templates' => [
-                    ['nama_dokumen' => 'Nota Toko/Material', 'is_wajib' => true, 'urutan' => 1],
-                    ['nama_dokumen' => 'Kuitansi', 'is_wajib' => true, 'urutan' => 2],
-                    ['nama_dokumen' => 'Berita Acara Serah Terima Barang', 'is_wajib' => true, 'urutan' => 3],
-                    ['nama_dokumen' => 'Foto Material', 'is_wajib' => true, 'urutan' => 4],
-                ],
-            ],
-            [
-                'nama_jenis_belanja' => 'Belanja Transportasi',
-                'deskripsi' => 'Biaya perjalanan dinas dan uang transport peserta/petugas.',
-                'templates' => [
-                    ['nama_dokumen' => 'Daftar Penerima Transport/SPPD', 'is_wajib' => true, 'urutan' => 1],
-                    ['nama_dokumen' => 'Kuitansi Transportasi', 'is_wajib' => true, 'urutan' => 2],
-                    ['nama_dokumen' => 'Undangan/Surat Tugas', 'is_wajib' => true, 'urutan' => 3],
-                ],
-            ],
+        $items = [
+            ['5.1', 'Belanja Pegawai', null],
+            ['5.1.1', 'Penghasilan Tetap dan Tunjangan Kepala Desa', '5.1'],
+            ['5.1.1.01', 'Penghasilan Tetap Kepala Desa', '5.1.1'],
+            ['5.1.1.02', 'Tunjangan Kepala Desa', '5.1.1'],
+            ['5.1.1.90', 'Tambahan Tunjangan Kepala Desa', '5.1.1'],
+            ['5.1.1.91', 'Tunjangan Tambahan Penghasilan Kepala Desa', '5.1.1'],
+            ['5.1.1.92', 'Tunjangan Jabatan Kepala Desa', '5.1.1'],
+            ['5.1.1.99', 'Penerimaan Lain-lain Kepala Desa yang Sah', '5.1.1'],
+            ['5.1.2', 'Penghasilan Tetap dan Tunjangan Perangkat Desa', '5.1'],
+            ['5.1.2.01', 'Penghasilan Tetap Perangkat Desa', '5.1.2'],
+            ['5.1.2.02', 'Tunjangan Perangkat Desa', '5.1.2'],
+            ['5.1.2.90', 'Tambahan Tunjangan Perangkat Desa', '5.1.2'],
+            ['5.1.2.91', 'Tunjangan Tambahan Penghasilan Perangkat Desa', '5.1.2'],
+            ['5.1.2.92', 'Tunjangan Jabatan Perangkat Desa', '5.1.2'],
+            ['5.1.2.99', 'Penerimaan Lain-lain Perangkat Desa yang Sah', '5.1.2'],
+            ['5.1.3', 'Jaminan Sosial Kepala Desa dan Perangkat Desa', '5.1'],
+            ['5.1.3.01', 'Jaminan Kesehatan Kepala Desa', '5.1.3'],
+            ['5.1.3.02', 'Jaminan Kesehatan Perangkat Desa', '5.1.3'],
+            ['5.1.3.03', 'Jaminan Ketenagakerjaan Kepala Desa', '5.1.3'],
+            ['5.1.3.04', 'Jaminan Ketenagakerjaan Perangkat Desa', '5.1.3'],
+            ['5.1.4', 'Tunjangan BPD', '5.1'],
+            ['5.1.4.01', 'Tunjangan Kedudukan BPD', '5.1.4'],
+            ['5.1.4.02', 'Tunjangan Kinerja BPD', '5.1.4'],
+
+            ['5.2', 'Belanja Barang dan Jasa', null],
+            ['5.2.1', 'Belanja Barang Perlengkapan', '5.2'],
+            ['5.2.1.01', 'Belanja Alat Tulis Kantor dan Benda Pos', '5.2.1'],
+            ['5.2.1.02', 'Belanja Perlengkapan Alat-alat Listrik', '5.2.1'],
+            ['5.2.1.03', 'Belanja Perlengkapan Alat Rumah Tangga dan Bahan Kebersihan', '5.2.1'],
+            ['5.2.1.04', 'Belanja Bahan Bakar Minyak/Gas/Isi Ulang Tabung Pemadam Kebakaran', '5.2.1'],
+            ['5.2.1.05', 'Belanja Barang Cetak dan Penggandaan', '5.2.1'],
+            ['5.2.1.06', 'Belanja Barang Konsumsi (Makan/Minum)', '5.2.1'],
+            ['5.2.1.07', 'Belanja Bahan Material', '5.2.1'],
+            ['5.2.1.08', 'Belanja Bendera/Umbul-umbul/Spanduk', '5.2.1'],
+            ['5.2.1.09', 'Belanja Pakaian Dinas/Seragam/Atribut', '5.2.1'],
+            ['5.2.1.10', 'Belanja Bahan Obat-obatan', '5.2.1'],
+            ['5.2.1.11', 'Belanja Pakan Hewan, Obat-obatan Hewan', '5.2.1'],
+            ['5.2.1.12', 'Belanja Pupuk/Obat-obatan Pertanian', '5.2.1'],
+            ['5.2.1.99', 'Belanja Barang Perlengkapan Lainnya', '5.2.1'],
+            ['5.2.2', 'Belanja Jasa Honorarium', '5.2'],
+            ['5.2.2.01', 'Belanja Jasa Honorarium Tim Pelaksana Kegiatan', '5.2.2'],
+            ['5.2.2.02', 'Belanja Jasa Honorarium Pembantu Tugas Umum Desa/Operator', '5.2.2'],
+            ['5.2.2.03', 'Belanja Jasa Honorarium/Insentif Pelayanan Desa', '5.2.2'],
+            ['5.2.2.04', 'Belanja Jasa Honorarium Tenaga Ahli/Profesi/Konsultan/Narasumber', '5.2.2'],
+            ['5.2.2.05', 'Belanja Jasa Honorarium Petugas', '5.2.2'],
+            ['5.2.2.06', 'Belanja Jasa Honorarium PKPKD dan PPKD', '5.2.2'],
+            ['5.2.2.07', 'Belanja Jasa Honorarium Staf Administrasi BPD', '5.2.2'],
+            ['5.2.2.08', 'Belanja Jasa Uang Saku Pelatihan/Seminar/Bimbingan Teknis', '5.2.2'],
+            ['5.2.2.99', 'Belanja Jasa Honorarium Lainnya', '5.2.2'],
+            ['5.2.3', 'Belanja Perjalanan Dinas', '5.2'],
+            ['5.2.3.01', 'Belanja Perjalanan Dinas Dalam Kabupaten/Kota', '5.2.3'],
+            ['5.2.3.02', 'Belanja Perjalanan Dinas Luar Kabupaten/Kota', '5.2.3'],
+            ['5.2.3.03', 'Belanja Kursus Pelatihan', '5.2.3'],
+            ['5.2.4', 'Belanja Jasa Sewa', '5.2'],
+            ['5.2.4.01', 'Belanja Jasa Sewa Bangunan/Gedung/Ruang', '5.2.4'],
+            ['5.2.4.02', 'Belanja Jasa Sewa Peralatan/Perlengkapan', '5.2.4'],
+            ['5.2.4.03', 'Belanja Jasa Sewa Sarana Mobilitas', '5.2.4'],
+            ['5.2.4.99', 'Belanja Jasa Sewa Lainnya', '5.2.4'],
+            ['5.2.5', 'Belanja Operasional Perkantoran', '5.2'],
+            ['5.2.5.01', 'Belanja Jasa Langganan Listrik', '5.2.5'],
+            ['5.2.5.02', 'Belanja Jasa Langganan Air Bersih', '5.2.5'],
+            ['5.2.5.03', 'Belanja Jasa Langganan Majalah/Surat Kabar', '5.2.5'],
+            ['5.2.5.04', 'Belanja Jasa Langganan Telepon', '5.2.5'],
+            ['5.2.5.05', 'Belanja Jasa Langganan Internet', '5.2.5'],
+            ['5.2.5.06', 'Belanja Jasa Kurir/Pos/Giro', '5.2.5'],
+            ['5.2.5.07', 'Belanja Jasa Perpanjangan Ijin/Pajak', '5.2.5'],
+            ['5.2.5.08', 'Belanja Insentif/Operasional RT/RW', '5.2.5'],
+            ['5.2.5.90', 'Belanja Jaminan Sosial Ketenagakerjaan Kelembagaan Desa', '5.2.5'],
+            ['5.2.5.91', 'Belanja Jaminan Sosial Kesehatan Kelembagaan Desa', '5.2.5'],
+            ['5.2.5.99', 'Belanja Operasional Perkantoran lainnya', '5.2.5'],
+            ['5.2.6', 'Belanja Pemeliharaan', '5.2'],
+            ['5.2.6.01', 'Belanja Pemeliharaan Mesin dan Peralatan Berat', '5.2.6'],
+            ['5.2.6.02', 'Belanja Pemeliharaan Kendaraan Bermotor', '5.2.6'],
+            ['5.2.6.03', 'Belanja Pemeliharaan Peralatan', '5.2.6'],
+            ['5.2.6.04', 'Belanja Pemeliharaan Bangunan', '5.2.6'],
+            ['5.2.6.05', 'Belanja Pemeliharaan Jalan', '5.2.6'],
+            ['5.2.6.06', 'Belanja Pemeliharaan Jembatan', '5.2.6'],
+            ['5.2.6.07', 'Belanja Pemeliharaan Irigasi/Saluran Sungai/Embung/Air Bersih', '5.2.6'],
+            ['5.2.6.08', 'Belanja Pemeliharaan Jaringan dan Instalasi (Listrik, telepon, internet, komunikasi dll)', '5.2.6'],
+            ['5.2.6.99', 'Belanja Pemeliharaan Lainnya', '5.2.6'],
+            ['5.2.7', 'Belanja Barang dan Jasa yang Diserahkan kepada Masyarakat', '5.2'],
+            ['5.2.7.01', 'Belanja Bahan Perlengkapan untuk Diserahkan kepada Masyarakat', '5.2.7'],
+            ['5.2.7.02', 'Belanja Bantuan Mesin/Peralatan/Kendaraan untuk Diserahkan kepada Masyarakat', '5.2.7'],
+            ['5.2.7.03', 'Belanja Bantuan Bangunan untuk Diserahkan kepada Masyarakat', '5.2.7'],
+            ['5.2.7.04', 'Belanja Beasiswa Berprestasi/Masyarakat Miskin', '5.2.7'],
+            ['5.2.7.05', 'Belanja Bantuan Bibit Tanaman/Hewan/Ikan', '5.2.7'],
+            ['5.2.7.99', 'Belanja Barang untuk Diserahkan kepada Masyarakat Lainnya', '5.2.7'],
+
+            ['5.3', 'Belanja Modal', null],
+            ['5.3.1', 'Belanja Modal Pengadaan Tanah', '5.3'],
+            ['5.3.1.01', 'Belanja Modal Pembebasan/Pembelian Tanah', '5.3.1'],
+            ['5.3.1.02', 'Belanja Modal Pembayaran Honorarium Tim Tanah', '5.3.1'],
+            ['5.3.1.03', 'Belanja Modal Pengukuran dan Pembuatan Sertifikat Tanah', '5.3.1'],
+            ['5.3.1.04', 'Belanja Modal Pengurukan dan Pematangan Tanah', '5.3.1'],
+            ['5.3.1.05', 'Belanja Modal Perjalanan Pengadaan Tanah', '5.3.1'],
+            ['5.3.1.99', 'Belanja Modal Pengadaan Tanah Lainnya', '5.3.1'],
+            ['5.3.2', 'Belanja Modal Pengadaan Peralatan, Mesin dan Alat Berat', '5.3'],
+            ['5.3.2.01', 'Belanja Modal Pembayaran Honor Tim Pelaksana Kegiatan (PM)', '5.3.2'],
+            ['5.3.2.02', 'Belanja Modal Peralatan Elektronik dan Alat Studio', '5.3.2'],
+            ['5.3.2.03', 'Belanja Modal Peralatan Komputer', '5.3.2'],
+            ['5.3.2.04', 'Belanja Modal Peralatan Mebelair dan Aksesoris Ruangan', '5.3.2'],
+            ['5.3.2.05', 'Belanja Modal Peralatan Dapur', '5.3.2'],
+            ['5.3.2.06', 'Belanja Modal Peralatan Alat Ukur', '5.3.2'],
+            ['5.3.2.07', 'Belanja Modal Peralatan Rambu-rambu/Patok Tanah', '5.3.2'],
+            ['5.3.2.08', 'Belanja Modal Peralatan Khusus Kesehatan', '5.3.2'],
+            ['5.3.2.09', 'Belanja Modal Peralatan Khusus Pertanian/Peternakan/Perikanan', '5.3.2'],
+            ['5.3.2.10', 'Belanja Modal Mesin', '5.3.2'],
+            ['5.3.2.11', 'Belanja Modal Pengadaan Alat-alat Berat', '5.3.2'],
+            ['5.3.2.99', 'Belanja Modal Peralatan, Mesin dan Alat Berat Lainnya', '5.3.2'],
+            ['5.3.3', 'Belanja Modal Kendaraan', '5.3'],
+            ['5.3.3.01', 'Belanja Modal Honor Tim Pengadaan (Kendaraan)', '5.3.3'],
+            ['5.3.3.02', 'Belanja Modal Kendaraan Darat Bermotor', '5.3.3'],
+            ['5.3.3.03', 'Belanja Modal Kendaaran Darat Tidak Bermotor', '5.3.3'],
+            ['5.3.3.04', 'Belanja Modal Kendaraan Air Bermotor', '5.3.3'],
+            ['5.3.3.05', 'Belanja Modal Kendaraan Air Tidak Bermotor', '5.3.3'],
+            ['5.3.3.99', 'Belanja Modal Kendaraan Lainnya', '5.3.3'],
+            ['5.3.4', 'Belanja Modal Gedung, Bangunan dan Taman', '5.3'],
+            ['5.3.4.01', 'Belanja Modal Gedung, Bangunan, Taman - Honor Pelaksana Kegiatan', '5.3.4'],
+            ['5.3.4.02', 'Belanja Modal Gedung, Bangunan, Taman - Upah Tenaga Kerja', '5.3.4'],
+            ['5.3.4.03', 'Belanja Modal Gedung, Bangunan, Taman - Bahan Baku/Material', '5.3.4'],
+            ['5.3.4.04', 'Belanja Modal Gedung, Bangunan, Taman - Sewa Peralatan', '5.3.4'],
+            ['5.3.4.05', 'Belanja Modal Gedung, Bangunan, Taman - Administrasi Kegiatan', '5.3.4'],
+            ['5.3.5', 'Belanja Modal Jalan/Prasarana Jalan', '5.3'],
+            ['5.3.5.01', 'Belanja Modal Jalan - Honor Tim Pelaksana Kegiatan', '5.3.5'],
+            ['5.3.5.02', 'Belanja Modal Jalan - Upah Tenaga Kerja', '5.3.5'],
+            ['5.3.5.03', 'Belanja Modal Jalan - Bahan Baku/Material', '5.3.5'],
+            ['5.3.5.04', 'Belanja Modal Jalan - Sewa Peralatan', '5.3.5'],
+            ['5.3.5.05', 'Belanja Modal Jalan - Administrasi Kegiatan', '5.3.5'],
+            ['5.3.6', 'Belanja Modal Jembatan', '5.3'],
+            ['5.3.6.01', 'Belanja Modal Jembatan - Honor Pelaksana Kegiatan', '5.3.6'],
+            ['5.3.6.02', 'Belanja Modal Jembatan - Upah Tenaga Kerja', '5.3.6'],
+            ['5.3.6.03', 'Belanja Modal Jembatan - Bahan Baku/Material', '5.3.6'],
+            ['5.3.6.04', 'Belanja Modal Jembatan - Sewa Peralatan', '5.3.6'],
+            ['5.3.6.05', 'Belanja Modal Jembatan - Administrasi Kegiatan', '5.3.6'],
+            ['5.3.7', 'Belanja Modal Irigasi/Embung/Drainase/Air Limbah/Persampahan', '5.3'],
+            ['5.3.7.01', 'Belanja Modal Irigasi/Embung/Drainase/dll - Honor Tim Pelaksana Kegiatan', '5.3.7'],
+            ['5.3.7.02', 'Belanja Modal Irigasi/Embung/Drainase/dll - Upah Tenaga Kerja', '5.3.7'],
+            ['5.3.7.03', 'Belanja Modal Irigasi/Embung/Drainase/dll - Bahan Baku/Material', '5.3.7'],
+            ['5.3.7.04', 'Belanja Modal Irigasi/Embung/Drainase/dll - Sewa Peralatan', '5.3.7'],
+            ['5.3.7.05', 'Belanja Modal Irigasi/Embung/Drainase/dll - Administrasi Kegiatan', '5.3.7'],
+            ['5.3.8', 'Belanja Modal Jaringan/Instalasi', '5.3'],
+            ['5.3.8.01', 'Belanja Modal Jaringan/Instalasi - Honor Tim Pelaksana Kegiatan', '5.3.8'],
+            ['5.3.8.02', 'Belanja Modal Jaringan/Instalasi - Upah Tenaga Kerja', '5.3.8'],
+            ['5.3.8.03', 'Belanja Modal Jaringan/Instalasi - Bahan Baku/Material', '5.3.8'],
+            ['5.3.8.04', 'Belanja Modal Jaringan/Instalasi - Sewa Peralatan', '5.3.8'],
+            ['5.3.8.05', 'Belanja Modal Jaringan/Instalasi - Administrasi Kegiatan', '5.3.8'],
+            ['5.3.9', 'Belanja Modal Lainnya', '5.3'],
+            ['5.3.9.01', 'Belanja Khusus Pendidikan dan Perpustakaan', '5.3.9'],
+            ['5.3.9.02', 'Belanja Khusus Olahraga', '5.3.9'],
+            ['5.3.9.03', 'Belanja Modal Khusus Kesenian/Kebudayaan/Keagamaan', '5.3.9'],
+            ['5.3.9.04', 'Belanja Modal Tumbuhan/Tanaman', '5.3.9'],
+            ['5.3.9.05', 'Belanja Modal Hewan', '5.3.9'],
+            ['5.3.9.99', 'Belanja Modal Lainnya', '5.3.9'],
+
+            ['5.4', 'Belanja Tidak Terduga', null],
+            ['5.4.1', 'Belanja Tidak Terduga', '5.4'],
+            ['5.4.1.01', 'Belanja Tidak Terduga', '5.4.1'],
         ];
 
-        foreach ($data as $item) {
-            $jenisBelanja = JenisBelanja::firstOrCreate(
-                ['nama_jenis_belanja' => $item['nama_jenis_belanja']],
-                ['deskripsi' => $item['deskripsi']]
+        $idsByCode = [];
+
+        foreach ($items as [$kode, $nama, $parentCode]) {
+            $jenisBelanja = JenisBelanja::updateOrCreate(
+                ['kode' => $kode],
+                [
+                    'nama_jenis_belanja' => $nama,
+                    'parent_id' => $parentCode === null ? null : $idsByCode[$parentCode],
+                ]
             );
 
-            foreach ($item['templates'] as $tpl) {
-                TemplateKelengkapan::firstOrCreate(
-                    [
-                        'jenis_belanja_id' => $jenisBelanja->id,
-                        'nama_dokumen' => $tpl['nama_dokumen'],
-                    ],
-                    [
-                        'is_wajib' => $tpl['is_wajib'],
-                        'urutan' => $tpl['urutan'],
-                    ]
-                );
-            }
+            $idsByCode[$kode] = $jenisBelanja->id;
         }
     }
 }

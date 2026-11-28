@@ -9,11 +9,12 @@ class Bidang extends Model
 {
     use HasFactory;
 
-    protected $table = 'bidangs';
+    protected $table = 'bidang';
+
+    public $timestamps = false;
 
     protected $fillable = [
         'nama_bidang',
-        'deskripsi',
     ];
 
     /**

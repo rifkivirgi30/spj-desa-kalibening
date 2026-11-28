@@ -4,12 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Kegiatan extends Model
 {
     use HasFactory;
 
-    protected $table = 'kegiatans';
+    protected $table = 'kegiatan';
+
+    public $timestamps = false;
 
     protected $fillable = [
         'bidang_id',
@@ -18,76 +22,33 @@ class Kegiatan extends Model
         'tanggal_mulai',
         'tanggal_selesai',
         'deskripsi',
-        'status_kegiatan',
-        'anggaran',
-        'anggaran_awal',
-        'is_archived',
-        'created_by',
+        'pagu_anggaran',
+        'status_arsip',
     ];
 
     protected $casts = [
         'tahun' => 'integer',
-        'anggaran' => 'integer',
-        'anggaran_awal' => 'integer',
         'tanggal_mulai' => 'date',
         'tanggal_selesai' => 'date',
-        'is_archived' => 'boolean',
+        'pagu_anggaran' => 'integer',
+        'status_arsip' => 'boolean',
     ];
 
-    /**
-     * Get the bidang that owns the kegiatan.
-     */
-    public function bidang()
+    public function bidang(): BelongsTo
     {
         return $this->belongsTo(Bidang::class, 'bidang_id');
     }
 
-    /**
-     * Get the user that created the kegiatan.
-     */
-    public function createdBy()
+    public function tahapKegiatans(): HasMany
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->hasMany(TahapKegiatan::class, 'kegiatan_id')->orderBy('nomor_tahapan');
     }
 
-    /**
-     * Get the kegiatan jenis belanjas.
-     */
-    public function kegiatanJenisBelanjas()
+    public function getAnggaranRealisasiAttribute(): ?int
     {
-        return $this->hasMany(KegiatanJenisBelanja::class, 'kegiatan_id');
-    }
+        $this->loadMissing('tahapKegiatans.jenisBelanjas', 'tahapKegiatans.dokumenSpj');
+        $total = $this->tahapKegiatans->sum(fn (TahapKegiatan $stage) => $stage->nominalRealisasiDisetujui());
 
-    /**
-     * The jenis belanjas that belong to the kegiatan.
-     */
-    public function jenisBelanjas()
-    {
-        return $this->belongsToMany(JenisBelanja::class, 'kegiatan_jenis_belanja', 'kegiatan_id', 'jenis_belanja_id')
-                    ->withTimestamps();
-    }
-
-    /**
-     * Get the dokumens for the kegiatan.
-     */
-    public function dokumens()
-    {
-        return $this->hasMany(Dokumen::class, 'kegiatan_id');
-    }
-
-    /**
-     * Get the tahap dokumentasis for the kegiatan.
-     */
-    public function tahapDokumentasis()
-    {
-        return $this->hasMany(TahapDokumentasi::class, 'kegiatan_id');
-    }
-
-    /**
-     * Get all foto dokumentasis for the kegiatan through tahap.
-     */
-    public function fotoDokumentasis()
-    {
-        return $this->hasManyThrough(FotoDokumentasi::class, TahapDokumentasi::class, 'kegiatan_id', 'tahap_id');
+        return $total > 0 ? (int) $total : null;
     }
 }

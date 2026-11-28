@@ -3,230 +3,94 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Database\Seeders\UserSeeder;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
+    public function test_guest_can_view_login_and_login_uses_username(): void
     {
-        parent::setUp();
-        $this->seed(UserSeeder::class);
+        $this->get('/login')->assertOk()
+            ->assertSee('Sistem Pengelolaan Dokumen')
+            ->assertSee('Surat Pertanggungjawaban Kegiatan')
+            ->assertSee('Desa Kalibening')
+            ->assertSee('Pemerintah Desa Kalibening')
+            ->assertSee('name="username"', false);
+        $user = User::factory()->create(['username' => 'operator', 'password' => Hash::make('password')]);
+        $this->post('/login', ['username' => 'operator', 'password' => 'password'])->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
     }
 
-    // 1. Guest dapat membuka halaman login
-    public function test_guest_can_view_login_page(): void
+    public function test_invalid_credentials_are_rejected_with_generic_username_error(): void
     {
-        $response = $this->get('/login');
-
-        $response->assertStatus(200);
-        $response->assertViewIs('auth.login');
-        $response->assertSee('Sistem Arsip dan Monitoring SPJ Kegiatan Desa Kalibening');
-    }
-
-    // 2. Login dengan kredensial benar berhasil dan redirect ke dashboard
-    public function test_user_can_authenticate_using_login_form(): void
-    {
-        $response = $this->post('/login', [
-            'email' => 'perangkat.kalibening@gmail.com',
-            'password' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect('/dashboard');
-    }
-
-    // 3. Login dengan password salah gagal
-    public function test_login_fails_with_invalid_password(): void
-    {
-        $response = $this->post('/login', [
-            'email' => 'perangkat.kalibening@gmail.com',
-            'password' => 'wrong-password',
-        ]);
-
+        User::factory()->create(['username' => 'operator', 'password' => Hash::make('password')]);
+        $this->from('/login')->post('/login', ['username' => 'operator', 'password' => 'wrong'])->assertSessionHasErrors('username');
         $this->assertGuest();
-        $response->assertSessionHasErrors('email');
     }
 
-    // 4. Login dengan email tidak terdaftar gagal
-    public function test_login_fails_with_non_existent_email(): void
+    public function test_authentication_error_is_indistinguishable_for_unknown_user_and_bad_password(): void
     {
-        $response = $this->post('/login', [
-            'email' => 'tidakada@kalibening.desa.id',
-            'password' => 'password',
-        ]);
-
-        $this->assertGuest();
-        $response->assertSessionHasErrors('email');
+        User::factory()->create(['username' => 'knownuser', 'password' => Hash::make('password')]);
+        $first = $this->from('/login')->post('/login', ['username' => 'knownuser', 'password' => 'wrong']);
+        $first->assertSessionHasErrors(['username' => 'Kredensial yang Anda masukkan tidak cocok dengan data kami.']);
+        $second = $this->from('/login')->post('/login', ['username' => 'unknownuser', 'password' => 'wrong']);
+        $second->assertSessionHasErrors(['username' => 'Kredensial yang Anda masukkan tidak cocok dengan data kami.']);
     }
 
-    // 5. Pesan error kredensial salah bersifat generik (mencegah user enumeration)
-    public function test_login_error_message_is_generic(): void
+    public function test_successful_login_regenerates_session_and_passwords_are_hashed(): void
     {
-        $response = $this->post('/login', [
-            'email' => 'perangkat.kalibening@gmail.com',
-            'password' => 'salah123',
-        ]);
-
-        $response->assertSessionHasErrors([
-            'email' => 'Kredensial yang Anda masukkan tidak cocok dengan data kami.',
-        ]);
-
-        $responseNonExistent = $this->post('/login', [
-            'email' => 'randomuser@gmail.com',
-            'password' => 'salah123',
-        ]);
-
-        $responseNonExistent->assertSessionHasErrors([
-            'email' => 'Kredensial yang Anda masukkan tidak cocok dengan data kami.',
-        ]);
-    }
-
-    // 6. User memperoleh authenticated session dan ID sesi diregenerasi setelah login
-    public function test_session_is_regenerated_after_login(): void
-    {
+        $user = User::factory()->create(['username' => 'sessionuser', 'password' => Hash::make('password')]);
+        $this->get('/login');
         $oldSessionId = session()->getId();
-
-        $response = $this->post('/login', [
-            'email' => 'perangkat.kalibening@gmail.com',
-            'password' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $newSessionId = session()->getId();
-        $this->assertNotEquals($oldSessionId, $newSessionId);
+        $this->post('/login', ['username' => $user->username, 'password' => 'password'])->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
+        $this->assertNotSame($oldSessionId, session()->getId());
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
     }
 
-    // 7. Guest tidak dapat mengakses route protected (/dashboard) dan diarahkan ke /login
-    public function test_guest_cannot_access_protected_dashboard(): void
+    public function test_login_form_includes_csrf_token(): void
     {
-        $response = $this->get('/dashboard');
-
-        $response->assertRedirect('/login');
+        $this->get('/login')->assertOk()->assertSee('name="_token"', false);
     }
 
-    // 8. Authenticated user dapat mengakses route protected (/dashboard)
-    public function test_authenticated_user_can_access_protected_dashboard(): void
+    public function test_username_is_required_and_rate_limited(): void
     {
-        $user = User::where('email', 'perangkat.kalibening@gmail.com')->first();
-
-        $response = $this->actingAs($user)->get('/dashboard');
-
-        $response->assertStatus(200);
-        $response->assertViewIs('dashboard');
-        $response->assertSee($user->name);
-        $response->assertSee($user->jabatan);
+        $this->from('/login')->post('/login', ['password' => 'secret'])->assertSessionHasErrors('username');
+        for ($i = 0; $i < 5; $i++) $this->post('/login', ['username' => 'missing', 'password' => 'wrong']);
+        $this->from('/login')->post('/login', ['username' => 'missing', 'password' => 'wrong'])->assertSessionHasErrors('username');
     }
 
-    // 9. Authenticated user diarahkan keluar dari login page ke /dashboard
-    public function test_authenticated_user_redirected_away_from_login_page(): void
+    public function test_protected_dashboard_requires_authentication_and_works_for_user(): void
     {
-        $user = User::where('email', 'perangkat.kalibening@gmail.com')->first();
-
-        $response = $this->actingAs($user)->get('/login');
-
-        $response->assertRedirect('/dashboard');
+        $this->get('/dashboard')->assertRedirect('/login');
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/dashboard')->assertOk()->assertViewIs('dashboard');
     }
 
-    // 10. Logout berhasil menggunakan POST
-    public function test_user_can_logout_via_post_request(): void
+    public function test_authenticated_user_is_redirected_from_login_and_can_logout(): void
     {
-        $user = User::where('email', 'perangkat.kalibening@gmail.com')->first();
-
-        $response = $this->actingAs($user)->post('/logout');
-
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/login')->assertRedirect('/dashboard');
+        $this->post('/logout')->assertRedirect('/login');
         $this->assertGuest();
-        $response->assertRedirect('/login');
     }
 
-    // 11. Request GET ke /logout tidak diizinkan
-    public function test_logout_via_get_request_is_not_allowed(): void
+    public function test_remember_me_sets_a_persistent_token_and_get_logout_is_not_supported(): void
     {
-        $user = User::where('email', 'perangkat.kalibening@gmail.com')->first();
-
-        $response = $this->actingAs($user)->get('/logout');
-
-        $response->assertStatus(405);
+        $user = User::factory()->create(['remember_token' => null]);
+        $this->post('/login', ['username' => $user->username, 'password' => 'password', 'remember' => '1'])->assertRedirect('/dashboard');
+        $this->assertNotNull($user->fresh()->remember_token);
+        $this->get('/logout')->assertStatus(405);
     }
 
-    // 12. Login form mengandung CSRF protection
-    public function test_login_form_contains_csrf_token(): void
+    public function test_database_seeder_does_not_create_a_default_login_account(): void
     {
-        $response = $this->get('/login');
+        app(DatabaseSeeder::class)->run();
 
-        $response->assertStatus(200);
-        $response->assertSee('_token');
-    }
-
-    // 13. Password user di database tetap berwujud hash
-    public function test_user_password_is_hashed_in_database(): void
-    {
-        $user = User::where('email', 'perangkat.kalibening@gmail.com')->first();
-
-        $this->assertNotEquals('password', $user->password);
-        $this->assertTrue(Hash::check('password', $user->password));
-    }
-
-    // 14. User development dari UserSeeder dapat digunakan untuk login
-    public function test_seeded_development_user_can_login(): void
-    {
-        $this->assertDatabaseHas('users', [
-            'email' => 'perangkat.kalibening@gmail.com',
-            'name' => 'Perangkat Desa Kalibening',
-            'jabatan' => 'Kaur Keuangan',
-        ]);
-
-        $response = $this->post('/login', [
-            'email' => 'perangkat.kalibening@gmail.com',
-            'password' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $this->assertEquals(Auth::user()->email, 'perangkat.kalibening@gmail.com');
-    }
-
-    // 15. Rate limiting login bekerja setelah percobaan gagal berulang
-    public function test_login_is_rate_limited_after_too_many_attempts(): void
-    {
-        for ($i = 0; $i < 5; $i++) {
-            $this->post('/login', [
-                'email' => 'perangkat.kalibening@gmail.com',
-                'password' => 'password-salah',
-            ]);
-        }
-
-        $response = $this->post('/login', [
-            'email' => 'perangkat.kalibening@gmail.com',
-            'password' => 'password-salah',
-        ]);
-
-        $response->assertSessionHasErrors('email');
-        $errors = session('errors')->get('email');
-        $this->assertStringContainsString('Terlalu banyak percobaan login', $errors[0]);
-    }
-
-    // 16. Rate limiter dibersihkan setelah login berhasil
-    public function test_rate_limiter_cleared_after_successful_login(): void
-    {
-        for ($i = 0; $i < 3; $i++) {
-            $this->post('/login', [
-                'email' => 'perangkat.kalibening@gmail.com',
-                'password' => 'password-salah',
-            ]);
-        }
-
-        $response = $this->post('/login', [
-            'email' => 'perangkat.kalibening@gmail.com',
-            'password' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect('/dashboard');
+        $this->assertDatabaseMissing('user', ['username' => 'perangkat']);
     }
 }

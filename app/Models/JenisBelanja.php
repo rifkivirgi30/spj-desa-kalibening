@@ -4,40 +4,56 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JenisBelanja extends Model
 {
     use HasFactory;
 
-    protected $table = 'jenis_belanjas';
+    protected $table = 'jenis_belanja';
+
+    public $timestamps = false;
 
     protected $fillable = [
+        'kode',
         'nama_jenis_belanja',
-        'deskripsi',
+        'parent_id',
     ];
 
-    /**
-     * Get the template kelengkapans for the jenis belanja.
-     */
-    public function templateKelengkapans()
+    public function parent(): BelongsTo
     {
-        return $this->hasMany(TemplateKelengkapan::class, 'jenis_belanja_id');
+        return $this->belongsTo(self::class, 'parent_id');
     }
 
-    /**
-     * Get the kegiatan jenis belanjas.
-     */
-    public function kegiatanJenisBelanjas()
+    public function children(): HasMany
     {
-        return $this->hasMany(KegiatanJenisBelanja::class, 'jenis_belanja_id');
+        return $this->hasMany(self::class, 'parent_id')->orderBy('kode');
     }
 
-    /**
-     * The kegiatans that belong to the jenis belanja.
-     */
-    public function kegiatans()
+    public function ancestors(): array
     {
-        return $this->belongsToMany(Kegiatan::class, 'kegiatan_jenis_belanja', 'jenis_belanja_id', 'kegiatan_id')
-                    ->withTimestamps();
+        $ancestors = [];
+        $parent = $this->parent;
+        $seen = [$this->id => true];
+
+        while ($parent && !isset($seen[$parent->id])) {
+            $ancestors[] = $parent;
+            $seen[$parent->id] = true;
+            $parent = $parent->parent;
+        }
+
+        return $ancestors;
     }
+
+    public function level(): int
+    {
+        return count($this->ancestors()) + 1;
+    }
+
+    public function isAllocatable(): bool
+    {
+        return $this->level() === 3 && !$this->children()->exists();
+    }
+
 }

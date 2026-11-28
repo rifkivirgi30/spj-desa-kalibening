@@ -2,177 +2,68 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Bidang;
-use App\Models\ChecklistKegiatan;
-use App\Models\Dokumen;
-use App\Models\FotoDokumentasi;
+use App\Models\DokumenUmum;
+use App\Models\FotoTahapKegiatan;
 use App\Models\Kegiatan;
-use Illuminate\Http\Request;
+use App\Models\DokumenJenisBelanja;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    /**
-     * Tampilkan Global Monitoring Dashboard.
-     */
-    public function index(Request $request): View
+    public function index(): View
     {
-        $user = Auth::user();
-
-        // 1. Ambil pilihan filter GET
-        $selectedStatus = $request->query('status');
-        $selectedBidangId = $request->query('bidang_id');
-
-        $allowedStatuses = ['Direncanakan', 'Berlangsung', 'Selesai'];
-        if (!in_array($selectedStatus, $allowedStatuses, true)) {
-            $selectedStatus = null;
-        }
-
-        if ($selectedBidangId && (!is_numeric($selectedBidangId) || !Bidang::where('id', $selectedBidangId)->exists())) {
-            $selectedBidangId = null;
-        }
-
-        // Master data bidang untuk dropdown filter
-        $bidangs = Bidang::orderBy('nama_bidang')->get();
-
-        // 2. Statistik Global KPI Cards (berdasarkan database)
-        $totalKegiatan = Kegiatan::count();
-        $totalDirencanakan = Kegiatan::where('status_kegiatan', 'Direncanakan')->count();
-        $totalBerlangsung = Kegiatan::where('status_kegiatan', 'Berlangsung')->count();
-        $totalSelesai = Kegiatan::where('status_kegiatan', 'Selesai')->count();
-
-        $totalAnggaran = Schema::hasColumn('kegiatans', 'anggaran')
-            ? (float) Kegiatan::sum('anggaran')
-            : 0;
-
-        // 3. Statistik Global Progress SPJ
-        $totalGlobalChecklist = ChecklistKegiatan::count();
-        $completedGlobalChecklist = ChecklistKegiatan::where('is_lengkap', true)->count();
-        $remainingGlobalChecklist = $totalGlobalChecklist - $completedGlobalChecklist;
-        $globalProgressSpj = $totalGlobalChecklist > 0
-            ? (int) round(($completedGlobalChecklist / $totalGlobalChecklist) * 100)
-            : 0;
-
-        // 4. Query Kegiatan dengan Filter & Eager Loading (Cegah N+1)
-        $kegiatanQuery = Kegiatan::with([
-            'bidang',
-            'kegiatanJenisBelanjas.checklistKegiatans',
-        ])->withCount([
-            'dokumens',
-            'fotoDokumentasis',
-        ]);
-
-        if ($selectedStatus) {
-            $kegiatanQuery->where('status_kegiatan', $selectedStatus);
-        }
-
-        if ($selectedBidangId) {
-            $kegiatanQuery->where('bidang_id', $selectedBidangId);
-        }
-
-        $kegiatans = $kegiatanQuery->latest()->get();
-
-        // Kalkulasi per kegiatan untuk progress SPJ
+        $kegiatans = Kegiatan::with(['bidang', 'tahapKegiatans.jenisBelanjas', 'tahapKegiatans.dokumenSpj', 'tahapKegiatans.foto'])
+            ->orderByDesc('tahun')->orderByDesc('id')->get();
+        $totalRequirements = 0;
+        $completedRequirements = 0;
         foreach ($kegiatans as $kegiatan) {
-            $checklists = $kegiatan->kegiatanJenisBelanjas->flatMap->checklistKegiatans;
-            $totalCount = $checklists->count();
-            $completedCount = $checklists->where('is_lengkap', true)->count();
-            $progress = $totalCount > 0
-                ? (int) round(($completedCount / $totalCount) * 100)
-                : 0;
+            $construction = str_contains(mb_strtolower($kegiatan->bidang->nama_bidang), 'pembangunan');
+            $required = 0;
+            $completed = 0;
+            foreach ($kegiatan->tahapKegiatans as $stage) {
+                $required += $stage->requiredSpjUnits($construction);
+                $completed += $stage->completedSpjUnits($construction);
+            }
+            $kegiatan->progress_spj = $required ? (int) round($completed / $required * 100) : 0;
+            $kegiatan->requirements_count = $required;
+            $kegiatan->completed_count = $completed;
+            $kegiatan->realisasi_disetujui = $kegiatan->tahapKegiatans->sum(
+                fn ($stage) => $stage->nominalRealisasiDisetujui()
+            );
 
-            $kegiatan->total_checklist_count = $totalCount;
-            $kegiatan->completed_checklist_count = $completedCount;
-            $kegiatan->progress_spj = $progress;
+            $kegiatan->status_spj = $kegiatan->status_arsip ? 'Arsip' : 'Aktif';
+            $kegiatan->status_spj_class = $kegiatan->status_arsip
+                ? 'bg-slate-100 text-slate-700 ring-slate-200'
+                : 'bg-emerald-50 text-emerald-800 ring-emerald-200';
+
+            $totalRequirements += $required;
+            $completedRequirements += $completed;
         }
+        $globalProgressSpj = $totalRequirements ? (int) round($completedRequirements / $totalRequirements * 100) : 0;
+        $totalAnggaranRealisasi = (int) $kegiatans->sum(fn (Kegiatan $kegiatan) => $kegiatan->realisasi_disetujui);
 
-        // 5. Priority Monitoring (Kegiatan Membutuhkan Perhatian: progress < 100%)
-        $priorityKegiatans = $kegiatans->filter(function ($kegiatan) {
-            return $kegiatan->progress_spj < 100;
-        })->sort(function ($a, $b) {
-            $statusOrder = ['Berlangsung' => 1, 'Selesai' => 2, 'Direncanakan' => 3];
-            $orderA = $statusOrder[$a->status_kegiatan] ?? 4;
-            $orderB = $statusOrder[$b->status_kegiatan] ?? 4;
-
-            if ($orderA !== $orderB) {
-                return $orderA <=> $orderB;
-            }
-
-            if ($a->progress_spj !== $b->progress_spj) {
-                return $a->progress_spj <=> $b->progress_spj;
-            }
-
-            return $b->created_at <=> $a->created_at;
-        })->values();
-
-        // 6. Ringkasan Dokumen SPJ
-        $totalDokumens = Dokumen::count();
-        $totalFileSizeBytes = Dokumen::sum('file_size');
-        $totalFileSizeFormatted = $this->formatBytes($totalFileSizeBytes);
-        $kegiatanWithDokumenCount = Kegiatan::has('dokumens')->count();
-        $kegiatanWithoutDokumenCount = max(0, $totalKegiatan - $kegiatanWithDokumenCount);
-
-        // 7. Ringkasan Foto Dokumentasi
-        $totalFotos = FotoDokumentasi::count();
-        $kegiatanWithFotoCount = Kegiatan::has('fotoDokumentasis')->count();
-        $kegiatanWithoutFotoCount = max(0, $totalKegiatan - $kegiatanWithFotoCount);
-
-        // 8. Kegiatan Terbaru (Maksimal 5)
-        $recentKegiatans = Kegiatan::with('bidang')->latest()->take(5)->get();
+        $pdfRecords = DokumenUmum::query()->pluck('lokasi_penyimpanan')
+            ->merge(DokumenJenisBelanja::whereNotNull('nama_file')->pluck('lokasi_penyimpanan'));
+        $photoRecords = FotoTahapKegiatan::query()->pluck('lokasi_penyimpanan');
+        $disk = Storage::disk('local');
+        $pdfBytes = $pdfRecords->sum(fn ($path) => $disk->exists($path) ? $disk->size($path) : 0);
+        $photoBytes = $photoRecords->sum(fn ($path) => $disk->exists($path) ? $disk->size($path) : 0);
+        $storage = [
+            'pdf_count' => $pdfRecords->count(),
+            'pdf_bytes' => $pdfBytes,
+            'photo_count' => $photoRecords->count(),
+            'photo_bytes' => $photoBytes,
+            'total_bytes' => $pdfBytes + $photoBytes,
+        ];
 
         return view('dashboard', [
-            'user' => $user,
-            'bidangs' => $bidangs,
-            'selectedStatus' => $selectedStatus,
-            'selectedBidangId' => $selectedBidangId,
-
-            // KPI Metrics
-            'totalKegiatan' => $totalKegiatan,
-            'totalDirencanakan' => $totalDirencanakan,
-            'totalBerlangsung' => $totalBerlangsung,
-            'totalSelesai' => $totalSelesai,
-            'totalAnggaran' => $totalAnggaran,
-
-            // SPJ Global
-            'totalGlobalChecklist' => $totalGlobalChecklist,
-            'completedGlobalChecklist' => $completedGlobalChecklist,
-            'remainingGlobalChecklist' => $remainingGlobalChecklist,
-            'globalProgressSpj' => $globalProgressSpj,
-
-            // Lists
             'kegiatans' => $kegiatans,
-            'priorityKegiatans' => $priorityKegiatans,
-            'recentKegiatans' => $recentKegiatans,
-
-            // Document Summary
-            'totalDokumens' => $totalDokumens,
-            'totalFileSizeFormatted' => $totalFileSizeFormatted,
-            'kegiatanWithDokumenCount' => $kegiatanWithDokumenCount,
-            'kegiatanWithoutDokumenCount' => $kegiatanWithoutDokumenCount,
-
-            // Photo Summary
-            'totalFotos' => $totalFotos,
-            'kegiatanWithFotoCount' => $kegiatanWithFotoCount,
-            'kegiatanWithoutFotoCount' => $kegiatanWithoutFotoCount,
+            'totalKegiatan' => $kegiatans->count(),
+            'totalAnggaranRealisasi' => $totalAnggaranRealisasi,
+            'globalProgressSpj' => $globalProgressSpj,
+            'storage' => $storage,
         ]);
     }
-
-    /**
-     * Format byte ukuran file menjadi string yang manusiawi (B, KB, MB, GB).
-     */
-    private function formatBytes(?int $bytes, int $precision = 2): string
-    {
-        if (!$bytes || $bytes <= 0) {
-            return '0 B';
-        }
-        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
-        $bytes = max($bytes, 0);
-        $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
-        $pow = min($pow, count($units) - 1);
-        $bytes /= (1 << (10 * $pow));
-        return round($bytes, $precision) . ' ' . $units[$pow];
-    }
 }
-

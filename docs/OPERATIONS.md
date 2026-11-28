@@ -1,81 +1,83 @@
-# Manual Operasional, Backup, Pemeliharaan & Disaster Recovery
+﻿# Manual Operasional, Backup, Pemeliharaan & Disaster Recovery
 
-## Sistem Arsip dan Monitoring SPJ Kegiatan Desa Kalibening
+## Sistem Pengelolaan Dokumen SPJ Kegiatan Desa Kalibening
 
-Dokumen ini merupakan **Manual Operasional Resmi** untuk pengelola, administrator teknis, dan perangkat Desa Kalibening dalam menjalankan, memelihara, mengamankan, melakukan backup, serta menangani gangguan (*troubleshooting & disaster recovery*) pada **Sistem Arsip dan Monitoring SPJ Kegiatan Desa Kalibening**.
-
----
-
-## 1. Pendahuluan & Peran Pengguna
-
-Sistem ini dirancang untuk mempermudah tata kelola administrasi Surat Pertanggungjawaban (SPJ) kegiatan desa, pemantauan progress kelengkapan dokumen, penyimpanan berkas digital secara aman, serta transparansi monitoring kegiatan desa.
-
-### Pembagian Peran Pengguna:
-
-* **Operator / Perangkat Desa (Pengguna Operasional)**:
-  * Menginput master data (Bidang, Jenis Belanja, Template Kelengkapan).
-  * Mengelola data kegiatan desa (Tambah, Edit, Detail, Arsip).
-  * Melakukan alokasi jenis belanja pada kegiatan.
-  * Menandai kelengkapan checklist SPJ.
-  * Mengunggah dokumen SPJ (PDF/Gambar <= 10MB).
-  * Mengunggah foto dokumentasi kegiatan.
-  * Memantau dashboard monitoring dan melakukan pencarian/penyaringan data.
-
-* **Administrator Sistem / Tim IT (Pengelola Teknis)**:
-  * Memantau ketersediaan server dan kesehatan aplikasi.
-  * Mengelola jadwal backup otomatis (database & private storage).
-  * Melakukan uji coba restore data secara berkala.
-  * Memantau log kesalahan (*error logs*) dan penggunaan ruang simpan (*disk space*).
-  * Memperbarui dependensi dan sertifikat SSL/TLS.
-  * Menjalankan prosedur pemulihan bencana (*disaster recovery*).
+Panduan ini menjelaskan penggunaan sistem oleh Perangkat Desa, Sekretaris Desa, Kepala Desa, dan Pengelola Akun, serta prosedur pemeliharaan teknis.
 
 ---
 
-## 2. Panduan Operasional Pengguna (Operator / Perangkat Desa)
+## 1. Pendahuluan dan Peran Pengguna
 
-### 2.1 Otentikasi & Login
-1. Buka browser dan akses alamat aplikasi (misal: `https://spj.kalibening.desa.id/login`).
-2. Masukkan **Email** dan **Password** yang terdaftar.
-3. Klik tombol **Login**.
-4. Setelah berhasil otentikasi, sistem akan mengarahkan ke **Dashboard Monitoring**.
-5. Untuk mengakhiri sesi, klik tombol **Logout** di sudut kanan atas menu navigasi.
+Sistem mengelola data kegiatan desa dan berkas SPJ per tahap, mencatat pemeriksaan Sekretaris Desa, keputusan Kepala Desa, dokumentasi foto untuk kegiatan bidang Pembangunan, laporan, serta arsip kegiatan. Berkas SPJ disusun di luar sistem lalu diunggah sebagai PDF.
 
-### 2.2 Pengelolaan Master Data
-* **Bidang**: Akses menu **Master Data -> Bidang** untuk menambah, mengubah, atau melihat daftar bidang pembangunan/pemerintahan desa.
-* **Jenis Belanja**: Akses menu **Master Data -> Jenis Belanja** untuk mengelola kategori belanja kegiatan.
-* **Template Kelengkapan**: Akses menu **Master Data -> Template Kelengkapan** untuk mengelola daftar standar dokumen SPJ per jenis belanja.
+### Pembagian peran
 
-### 2.3 Manajemen Kegiatan Desa
-1. **Tambah Kegiatan**: Akses menu **Kegiatan -> Tambah Kegiatan**, isi nama kegiatan, bidang, deskripsi, tahun anggaran, besaran anggaran (Rp), dan pilih status (`Direncanakan`, `Berlangsung`, `Selesai`).
-2. **Edit Kegiatan**: Pilih kegiatan pada tabel lalu klik **Edit** untuk mengemas kini informasi.
-3. **Pengarsipan**: Kegiatan yang telah selesai dapat diarsipkan melalui tombol **Arsipkan**. Kegiatan terarsip dapat dibuka kembali melalui tombol **Buka Arsip**.
+* **Perangkat Desa** mengelola kegiatan dan tahap, mencatat jenis belanja serta nominal realisasi, mengunggah dan memperbaiki PDF SPJ dan foto, serta mengarsipkan atau membuka kembali kegiatan.
+* **Sekretaris Desa** memeriksa PDF SPJ dan nominal realisasi. Jika perlu perbaikan, Sekretaris Desa mencatat alasan untuk Perangkat Desa. Sekretaris Desa tidak memverifikasi foto.
+* **Kepala Desa** meninjau tahap yang lolos pemeriksaan Sekretaris Desa, melihat PDF Gabungan dan foto tahap, lalu menyetujui atau mengembalikan tahap dengan catatan.
+* Ketiga peran dapat melihat Dashboard, laporan, dan halaman Arsip sesuai hak akses.
 
-### 2.4 Alokasi Jenis Belanja & Snapshot Auto-Checklist
-1. Masuk ke halaman **Detail Kegiatan**.
-2. Pilih tab/section **Jenis Belanja & Alokasi**.
-3. Tambahkan jenis belanja yang dialokasikan untuk kegiatan tersebut.
-4. **Otomatisasi**: Sistem akan merilis *snapshot* item checklist kelengkapan SPJ berdasarkan template master yang berlaku pada saat alokasi.
+Pengelolaan akun dilakukan oleh akun Perangkat Desa yang ditetapkan sebagai Pengelola Akun. Pengelola dapat membuat dan menghapus akun serta mengubah nama atau username; role akun tidak dapat diubah melalui form pengelolaan akun.
 
-### 2.5 Checklist SPJ & Rekalkulasi Progress Otomatis
-1. Masuk ke halaman **Checklist SPJ Kegiatan**.
-2. Tandai item dokumen yang sudah terpenuhi (`Lengkap`).
-3. Sistem secara otomatis menghitung persentase progress kelengkapan SPJ (0% hingga 100%) dan memperbarui indikator warna visual (*Progress Bar*).
+## 2. Panduan Operasional Pengguna
 
-### 2.6 Manajemen Upload Dokumen SPJ
-1. Pada item checklist yang bersangkutan, klik **Upload Dokumen**.
-2. Pilih file (Format: **PDF, JPG, JPEG, PNG**; Ukuran Maksimal: **10 MB**).
-3. Berkas akan tersimpan secara aman di *private storage* dengan nama unik UUID.
-4. Klik **View** untuk menampilkan berkas secara inline (streamed view) atau **Download** untuk mengunduh. Akses berkas dilindungi oleh otentikasi dan pengecekan otorisasi (*IDOR protection*).
+### 2.1 Login dan pengaturan keamanan akun
+1. Buka halaman login dan masukkan username serta kata sandi.
+2. Pada penggunaan awal, lengkapi penggantian kata sandi dan buat kode pemulihan sesuai instruksi sistem.
+3. Kata sandi dapat diubah dari halaman **Akun**. Kode pemulihan dapat diperbarui dari halaman yang sama.
+4. Jika lupa kata sandi, pilih **Lupa Kata Sandi**, masukkan username dan kode pemulihan, lalu buat kata sandi baru.
+5. Jika kata sandi dan kode pemulihan sama-sama tidak tersedia, hubungi Pengelola Akun. Pengelola dapat menghapus akun lama dan membuat akun pengganti.
+6. Pilih **Keluar** untuk mengakhiri sesi.
 
-### 2.7 Dokumentasi Foto Kegiatan
-1. Masuk ke tab **Foto Dokumentasi**.
-2. Pilih **Tahap Kegiatan** (misal: *Tahap Persiapan 0%*, *Tahap Pelaksanaan 50%*, *Tahap Penyelesaian 100%*).
-3. Unggah foto kegiatan (Format: **JPG, JPEG, PNG**; Maksimal: **10 MB**).
-4. Galeri foto dapat dilihat, diunduh, atau dihapus oleh petugas yang berwenang.
+### 2.2 Pengelolaan akun
+1. Pengelola Akun membuka halaman **Akun** untuk melihat daftar pengguna.
+2. Saat membuat akun, Pengelola mengisi nama, username, dan role. Sistem membuat kata sandi awal yang ditampilkan satu kali untuk disampaikan langsung kepada pemilik akun.
+3. Pemilik akun mengganti kata sandi awal dan membuat kode pemulihan ketika pertama kali masuk.
+4. Pengelola dapat mengubah nama atau username dan menghapus akun sesuai aturan sistem. Role akun tidak dapat diganti melalui halaman ini.
 
-### 2.8 Dashboard Monitoring & Search/Filter
-* **Dashboard**: Menampilkan KPI ringkasan (Total Kegiatan, Total Anggaran, Progress SPJ Rata-rata, Dokumen Upload, Foto Upload) serta tabel **Kegiatan Prioritas** (kegiatan berstatus `Berlangsung` dengan SPJ belum 100%).
-* **Search & Advanced Filter**: Gunakan kotak pencarian kata kunci (*keyword search*) dan panel penyaring (Filter Status, Filter Bidang, Filter Jenis Belanja, Filter Progress, Range Anggaran, Range Tanggal) untuk menemukan data secara cepat.
+### 2.3 Data bidang dan jenis belanja
+Bidang dan jenis belanja merupakan data acuan yang sudah tersedia sebagai pilihan. Data master tersebut tidak ditambah atau diubah dari halaman kegiatan.
+
+### 2.4 Pengelolaan kegiatan dan tahap
+1. Perangkat Desa membuat kegiatan dengan mengisi nama kegiatan, bidang, tahun anggaran, tanggal mulai dan selesai, anggaran awal, serta informasi lain yang diminta.
+2. Sistem membuat Tahap 1. Kegiatan bidang Pembangunan dapat memiliki maksimal empat tahap; bidang lainnya menggunakan satu tahap.
+3. Tanggal tahap harus berurutan. Progress fisik, bila diisi, dicatat per tahap dan harus mengikuti urutan progress tahap sebelumnya dan berikutnya.
+4. Pada setiap tahap, Perangkat Desa memilih jenis belanja dan mengisi nominal realisasi lebih dari Rp0. Jumlah realisasi seluruh tahap tidak boleh melebihi anggaran awal kegiatan.
+
+### 2.5 Unggah PDF SPJ
+1. Pada setiap tahap, unggah satu PDF Dokumen Umum.
+2. Jika tahap menggunakan jenis belanja, pilih jenis belanja dan nominalnya, lalu unggah satu PDF yang memuat dokumen seluruh jenis belanja pada tahap tersebut.
+3. Setiap PDF maksimal 20 MB. Berkas disimpan di penyimpanan privat dan dapat dilihat atau diunduh oleh pengguna yang berwenang.
+4. Untuk memperbaiki PDF, unggah file pengganti pada slot dokumen yang sama. PDF pengganti kembali menunggu pemeriksaan Sekretaris Desa.
+
+### 2.6 Dokumentasi foto
+1. Pada setiap tahap kegiatan bidang Pembangunan, unggah minimal satu foto JPG, JPEG, atau PNG dengan ukuran maksimal 3 MB per foto.
+2. Foto disarankan berorientasi landscape untuk tampilan laporan. Maksimal 9 foto dapat dikirim dalam satu kali simpan; foto tambahan dapat dikirim pada kiriman berikutnya.
+3. Progress fisik tahap bersifat opsional. Foto dapat dilihat, diunduh, diganti, atau dihapus satu per satu.
+4. Sekretaris Desa tidak memverifikasi foto. Foto ditinjau Kepala Desa sebagai bagian dari peninjauan paket tahap.
+
+### 2.7 Pemeriksaan Sekretaris Desa dan keputusan Kepala Desa
+1. Tahap masuk ke daftar pemeriksaan Sekretaris Desa setelah PDF wajib tersedia. Sekretaris Desa memeriksa PDF dan nominal realisasi, lalu memilih **Lolos Verifikasi** atau **Perlu Perbaikan**. Catatan wajib diisi jika berkas dikembalikan.
+2. Jika PDF atau nominal diperbaiki, berkas dan nominal diajukan kembali untuk pemeriksaan Sekretaris Desa.
+3. Setelah persyaratan PDF lolos dan foto wajib tersedia, tahap tampil untuk ditinjau Kepala Desa. Kepala Desa dapat menyetujui atau mengembalikan tahap dengan catatan wajib.
+4. Jika Kepala Desa meminta perbaikan PDF atau nominal, tahap kembali melalui pemeriksaan Sekretaris Desa. Jika yang diubah hanya foto, tahap kembali untuk ditinjau Kepala Desa.
+5. Perubahan pada PDF atau nominal mengharuskan pemeriksaan Sekretaris Desa kembali. Perubahan foto, tanggal tahap, atau progress fisik mengharuskan keputusan Kepala Desa diulang.
+6. Sekretaris Desa dapat membatalkan status lolos verifikasi sebelum Kepala Desa memberi keputusan.
+
+### 2.8 Dashboard dan laporan
+Dashboard menampilkan ringkasan kegiatan, progres kelengkapan SPJ, realisasi yang telah lolos pemeriksaan Sekretaris Desa dan disetujui Kepala Desa, serta informasi jumlah dan ukuran berkas. Laporan tersedia per kegiatan, bulanan, dan tahunan, dapat dilihat atau diunduh dalam PDF, dan dapat diakses semua role. Realisasi laporan bulanan dan tahunan dikelompokkan berdasarkan tanggal tahap.
+
+### 2.9 Arsip dan PDF Gabungan
+1. Semua role dapat melihat kegiatan pada halaman **Arsip**. Hanya Perangkat Desa yang dapat mengarsipkan atau membuka kembali kegiatan.
+2. Kegiatan dapat diarsipkan setelah seluruh tahap memenuhi syarat PDF, foto wajib, verifikasi Sekretaris Desa, dan persetujuan Kepala Desa.
+3. PDF Gabungan hanya tersedia bagi Kepala Desa. Isinya mencakup PDF SPJ dari tahap yang siap, kemudian halaman foto dokumentasi tahap terkait. Ukuran sumber gabungan dibatasi 50 MB dan hasilnya maksimal 200 halaman. Jika batas terlampaui, halaman akan menjelaskan penyebabnya; berkas SPJ asli tetap tersimpan dan dapat dibuka satu per satu.
+
+### 2.10 Batas unggah dan kendala berkas
+* PDF SPJ maksimal 20 MB per file.
+* Foto maksimal 3 MB per file dan 9 foto per satu kali kiriman. Jumlah foto yang tersimpan pada satu tahap tidak dibatasi oleh batas per kiriman ini.
+* PDF Gabungan maksimal 50 MB total berkas sumber dan 200 halaman hasil.
+* Unggah gagal dapat disebabkan format, ukuran, jumlah foto per kiriman, atau batas request PHP/web server. Konfigurasi server harus menerima PDF 20 MB dan request foto 32 MB.
+* PDF yang rusak, terenkripsi, atau memiliki format yang tidak didukung dapat gagal dibaca saat PDF Gabungan dibuat. Simpan ulang sebagai PDF standar atau pindai kembali sebelum mengunggah pengganti.
 
 ---
 
@@ -93,14 +95,14 @@ mkdir -p /var/backups/spj-kalibening/database
 
 # Eksekusi Backup Database MySQL
 TIMESTAMP=$(date +"%Y-%m-%d_%H%M%S")
-mysqldump -u spj_user -p'PasswordKuatMySQLProduction123!' spj_kalibening_prod | gzip > /var/backups/spj-kalibening/database/db_spj_kalibening_${TIMESTAMP}.sql.gz
+mysqldump --single-transaction --quick -u spj_user -p spj_kalibening_prod | gzip > /var/backups/spj-kalibening/database/db_spj_kalibening_${TIMESTAMP}.sql.gz
 
 # Atur izin akses berkas backup (khusus root/admin)
 chmod 600 /var/backups/spj-kalibening/database/db_spj_kalibening_${TIMESTAMP}.sql.gz
 ```
 
 ### 3.2 Backup Private Storage Berkas (Dokumen SPJ & Foto)
-Seluruh berkas upload publik tersimpan di folder private `storage/app/private/`. Lakukan arsip berkas menggunakan `tar`:
+Seluruh berkas upload sensitif tersimpan di folder private `storage/app/private/`. Lakukan arsip berkas menggunakan `tar`:
 
 ```bash
 # Direktori penyimpanan backup storage
@@ -142,7 +144,7 @@ cd /var/www/spj-kalibening
 php artisan down --secret="MaintenanceSecret123"
 
 # 2. Decompress dan restore database dari file sql.gz
-gunzip < /var/backups/spj-kalibening/database/db_spj_kalibening_2026-08-31_120000.sql.gz | mysql -u spj_user -p'PasswordKuatMySQLProduction123!' spj_kalibening_prod
+gunzip < /var/backups/spj-kalibening/database/db_spj_kalibening_2026-08-31_120000.sql.gz | mysql -u spj_user -p spj_kalibening_prod
 
 # 3. Jalankan pengecekan status migration
 php artisan migrate:status
@@ -191,8 +193,8 @@ sudo chmod -R 775 /var/www/spj-kalibening/storage/app/private
 ### 6.2 Threshold Monitoring Kapasitas Disk Storage
 Batas toleransi kapasitas ruang penyimpanan server (`df -h /`):
 * `< 70%` : **Kondisi Normal** (Operasional lancar).
-* `70% – 80%` : **Kondisi Perhatian** (Lakukan pembersihan log & file temporary).
-* `80% – 90%` : **Kondisi Peringatan (Warning)** (Pindahkan backup lama ke off-site storage).
+* `70% â€“ 80%` : **Kondisi Perhatian** (Lakukan pembersihan log & file temporary).
+* `80% â€“ 90%` : **Kondisi Peringatan (Warning)** (Pindahkan backup lama ke off-site storage).
 * `> 90%` : **Kondisi Kritis (Critical)** (Segera tambah kapasitas disk server).
 
 ---
@@ -228,6 +230,8 @@ php artisan view:cache
 php artisan up
 ```
 
+Jalankan migration hanya setelah memastikan database memakai skema yang sesuai dengan rilis ini. Paket saat ini menggunakan migration awal bertanggal `2026_10_06`; jika database sudah memakai migration lama `2026_08_30` atau `2026_09_28`, hentikan proses dan siapkan jalur upgrade terpisah. Jangan jalankan migration awal baru terhadap tabel lama yang sudah ada.
+
 ### 7.2 Prosedur Rollback Sederhana
 > [!WARNING]
 > DILARANG menjalankan `migrate:fresh`, `db:wipe`, `DROP`, atau `TRUNCATE` sebagai langkah rollback production!
@@ -241,18 +245,18 @@ php artisan up
 
 ## 8. Rencana Penanganan Bencana (Disaster Recovery Plan)
 
-* **Skenario A — Kegagalan Aplikasi / Web Server Crashed**:
+* **Skenario A â€” Kegagalan Aplikasi / Web Server Crashed**:
   1. Periksa status layanan web server: `sudo systemctl status nginx` dan `sudo systemctl status php8.3-fpm`.
   2. Tinjau log kesalahan Nginx (`/var/log/nginx/error.log`) dan Laravel (`storage/logs/laravel.log`).
   3. Restart layanan web server: `sudo systemctl restart nginx php8.3-fpm`.
 
-* **Skenario B — Kerusakan Database MySQL**:
+* **Skenario B â€” Kerusakan Database MySQL**:
   1. Hentikan lalu lintas aplikasi: `php artisan down`.
   2. Periksa log MySQL: `tail -n 100 /var/log/mysql/error.log`.
   3. Jika database rusak tidak dapat diperbaiki, lakukan **Restorasi Database** dari berkas backup `sql.gz` harian terakhir.
   4. Verifikasi koneksi dan jalankan smoke test aplikasi sebelum mengaktifkan kembali `php artisan up`.
 
-* **Skenario C — Kerusakan Berkas Storage Private**:
+* **Skenario C â€” Kerusakan Berkas Storage Private**:
   1. Lakukan **Restorasi Private Storage** dari berkas backup `storage_private_*.tar.gz` terakhir.
   2. Atur ulang kepemilikan direktori `chown -R www-data:www-data storage/app/private`.
   3. Uji coba pengaliran berkas (*file streaming*) via controller.
@@ -265,7 +269,7 @@ php artisan up
   5. Restore database dari backup off-site terakhir.
   6. Restore private storage dari backup off-site terakhir.
   7. Konfigurasi Nginx & Sertifikat SSL Let's Encrypt HTTPS.
-  8. Uji coba penuh checklist smoke test sebelum mengarahkan kembali DNS domain.
+  8. Uji alur login, pengunggahan berkas, verifikasi Sekretaris Desa, keputusan Kepala Desa, laporan, dan arsip sebelum mengarahkan kembali DNS domain.
 
 ---
 
@@ -273,12 +277,12 @@ php artisan up
 
 | Gejala Masalah | Kemungkinan Penyebab | Langkah Solusi Penanganan |
 | :--- | :--- | :--- |
-| **Tidak dapat login (Status 419 / Expired)** | Token CSRF kedaluwarsa / Session domain bermasalah. | Refresh halaman login, bersihkan cookie browser, pastikan `SESSION_DRIVER=database` berjalan normal. |
+| **Tidak dapat login (Status 419 / Expired)** | Token CSRF kedaluwarsa / Session domain bermasalah. | Refresh halaman login dan bersihkan cookie browser. Periksa driver session yang dikonfigurasi pada `.env` dan pastikan storage/layanan driver tersebut tersedia. |
 | **Halaman Error 500 (Internal Server Error)** | Izin akses folder / Error syntax / Konfigurasi cache korup. | Periksa `storage/logs/laravel.log`, jalankan `php artisan config:clear`, dan atur permission `chmod -R 775 storage bootstrap/cache`. |
-| **Upload dokumen / foto gagal** | Ukuran berkas > 10MB / Ekstensi tidak sesuai / Memory limit PHP. | Pastikan format PDF/JPG/PNG <= 10MB, periksa `upload_max_filesize` & `post_max_size` pada `php.ini`. |
+| **Upload dokumen / foto gagal** | Ukuran atau format berkas tidak sesuai, lebih dari 9 foto dikirim sekaligus, atau batas request PHP/web server terlampaui. | PDF maksimal 20 MB per file dan foto JPG/JPEG/PNG maksimal 3 MB per foto. Kirim maksimal 9 foto per permintaan. Periksa `upload_max_filesize=20M`, `post_max_size=32M`, serta batas request web server minimal `32M`. Foto disimpan tanpa kompresi. |
 | **Dokumen / foto tidak dapat dibuka (404/403)** | Berkas fisik hilang / IDOR violation / Unauthenticated. | Pastikan user terotentikasi, verifikasi berkas fisik di `storage/app/private/`, pastikan dokumen milik kegiatan yang tepat. |
-| **Dashboard angka total bernilai 0** | Data kegiatan/master belum diinput atau query error. | Periksa isi tabel database `kegiatans` dan pastikan data tidak terhapus. |
-| **Pencarian / Search tidak menemukan data** | Kata kunci tidak cocok / Filter terpasang secara ketat. | Klik tombol **Reset Filter** untuk mengembalikan pencarian ke kondisi default. |
+| **Dashboard angka total bernilai 0** | Data kegiatan atau data acuan belum tersedia, atau terjadi gangguan query. | Periksa data melalui aplikasi dan tinjau `storage/logs/laravel.log`. Tabel kegiatan pada skema saat ini bernama `kegiatan`. |
+| **Pencarian / Search tidak menemukan data** | Kata kunci tidak cocok / Filter terpasang secara ketat. | Sesuaikan kata kunci atau filter, atau klik tombol **Reset** pada panel filter. |
 | **Peringatan SSL / HTTPS bermasalah** | Sertifikat SSL Let's Encrypt kedaluwarsa. | Jalankan `sudo certbot renew` lalu reload Nginx (`sudo systemctl reload nginx`). |
 | **Kapasitas disk penuh (Disk Full 100%)** | Berkas log menumpuk / Backup lama tidak dibersihkan. | Hapus log lama pada `storage/logs/` dan pindahkan berkas backup lama ke penyimpanan eksternal. |
 
@@ -299,11 +303,11 @@ php artisan up
 - [ ] Hak akses file dan direktori diatur secara ketat (`755` folder, `644` file).
 
 ### 10.2 Checklist Kesiapan Operasional Production
-- [ ] Seluruh 51 application routes terverifikasi dan aktif.
+- [ ] Seluruh route aplikasi yang digunakan telah terverifikasi dan aktif.
 - [ ] Skrip backup otomatis harian database dan private storage terkonfigurasi di Cronjob server.
 - [ ] Prosedur restore database dan private storage telah diuji coba.
 - [ ] Dokumentasi deployment (`DEPLOYMENT.md`) dan operasional (`OPERATIONS.md`) tersedia lengkap.
-- [ ] Pengujian regresi otomatis (245 PHPUnit tests) berstatus **100% PASS**.
+- [ ] Seluruh pengujian regresi otomatis berstatus **PASS**.
 
 ---
 

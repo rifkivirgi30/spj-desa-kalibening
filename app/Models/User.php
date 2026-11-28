@@ -5,12 +5,14 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory;
+
+    protected $table = 'user';
 
     /**
      * The attributes that are mass assignable.
@@ -18,35 +20,15 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'username',
         'name',
-        'email',
         'password',
-        'jabatan',
+        'role',
+        'pengelola_akun',
+        'kode_pemulihan',
     ];
 
-    /**
-     * Get the kegiatans created by the user.
-     */
-    public function kegiatans()
-    {
-        return $this->hasMany(Kegiatan::class, 'created_by');
-    }
-
-    /**
-     * Get the dokumens uploaded by the user.
-     */
-    public function dokumens()
-    {
-        return $this->hasMany(Dokumen::class, 'uploaded_by');
-    }
-
-    /**
-     * Get the foto dokumentasis uploaded by the user.
-     */
-    public function fotoDokumentasis()
-    {
-        return $this->hasMany(FotoDokumentasi::class, 'uploaded_by');
-    }
+    public $timestamps = false;
 
     /**
      * The attributes that should be hidden for serialization.
@@ -56,6 +38,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'kode_pemulihan',
     ];
 
     /**
@@ -66,8 +49,24 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'pengelola_akun' => 'boolean',
         ];
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+    public function isAccountManager(): bool
+    {
+        return $this->hasRole('perangkat_desa') && (bool) $this->pengelola_akun;
+    }
+
+    public function rotateRememberTokenIfSet(): void
+    {
+        $storedToken = static::query()->whereKey($this->getKey())->value($this->getRememberTokenName());
+        $this->setRememberToken(is_string($storedToken) && $storedToken !== '' ? Str::random(60) : null);
     }
 }

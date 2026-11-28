@@ -18,7 +18,7 @@ Dokumen ini berfungsi sebagai panduan operasional standar (*Standard Operating P
 ### Data yang Harus Dilindungi
 Aplikasi ini mengelola data administrasi keuangan dan arsip pertanggungjawaban kegiatan desa. Data yang wajib dilindungi mencakup:
 1. **Metadata & Riwayat Transaksi Database:** Master data bidang, kegiatan, jenis belanja, alokasi anggaran, checklist kelengkapan, serta log metadata dokumen/foto.
-2. **Berkas Fisik Privat:** Berkas dokumen SPJ (PDF/Gambar) dan foto dokumentasi fisik kegiatan desa.
+2. **Berkas Fisik Privat:** Berkas dokumen SPJ PDF dan foto dokumentasi fisik kegiatan desa.
 
 ### Skenario Kebutuhan Recovery
 Backup sangat diperlukan untuk menangani situasi seperti:
@@ -43,7 +43,7 @@ Tabel berikut menjelaskan cakupan komponen yang wajib dan tidak wajib di-backup:
 | Data / Komponen | Lokasi / Path | Wajib Backup | Keterangan |
 | :--- | :--- | :--- | :--- |
 | **Database MySQL** | Database Server Production | **YA** | Berisi seluruh data transaksi, kegiatan, alokasi, checklist, dan metadata. |
-| **Dokumen SPJ Privat** | `storage/app/private/dokumen-spj/` | **YA** | Berkas fisik dokumen SPJ (PDF/JPG/PNG). |
+| **Dokumen SPJ Privat** | `storage/app/private/dokumen-spj/` | **YA** | Berkas fisik dokumen SPJ (PDF). |
 | **Foto Dokumentasi Privat** | `storage/app/private/foto-dokumentasi/` | **YA** | Berkas fisik foto kegiatan desa per tahap dokumentasi. |
 | **Environment File (`.env`)** | Server Production | **TIDAK** (sebagai backup publik) | Disimpan terpisah secara rahasia sebagai catatan kredensial server. **Dilarang simpan di Git**. |
 | **Folder `vendor/`** | Root Project | **TIDAK** | Dapat dibuat ulang secara identik menggunakan perintah `composer install`. |

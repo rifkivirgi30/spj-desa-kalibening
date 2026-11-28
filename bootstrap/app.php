@@ -10,8 +10,16 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withCommands()
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->alias([
+            'role' => \App\Http\Middleware\EnsureUserHasRole::class,
+            'account.manager' => \App\Http\Middleware\EnsureAccountManager::class,
+        ]);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->authenticateSessions();
+        $middleware->appendToGroup('web', \App\Http\Middleware\ValidatePasswordSession::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\RequirePasswordChange::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

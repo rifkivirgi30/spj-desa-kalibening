@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sistem Arsip dan Monitoring SPJ Kegiatan Desa Kalibening</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=20261125-2">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=20261125-2">
+    <title>Login - Sistem Pengelolaan Dokumen Surat Pertanggungjawaban Kegiatan Desa Kalibening</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -42,13 +44,12 @@
                     SPJ
                 </div>
                 <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug tracking-tight">
-                    Sistem Arsip & Monitoring SPJ
+                    <span class="block">Sistem Pengelolaan Dokumen</span>
+                    <span class="block">Surat Pertanggungjawaban Kegiatan</span>
+                    <span class="block">Desa Kalibening</span>
                 </h1>
-                <p class="text-xs font-bold text-[#14532D] tracking-wider uppercase mt-1">
-                    Pemerintah Desa Kalibening
-                </p>
                 <p class="text-xs text-slate-500 mt-2 font-medium">
-                    Silakan masuk dengan email dan password akun Anda.
+                    Silakan masuk dengan username dan password akun Anda.
                 </p>
             </div>
 
@@ -65,11 +66,11 @@
 
                 <!-- Email Input -->
                 <div>
-                    <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email</label>
-                    <input type="email" name="email" id="email" value="{{ old('email') }}" required autofocus
-                        class="w-full px-3.5 py-2.5 text-sm border rounded-xl outline-none transition-all focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D] @error('email') border-rose-400 bg-rose-50/40 @else border-slate-300 bg-white @enderror"
-                        placeholder="contoh@gmail.com">
-                    @error('email')
+                    <label for="username" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username</label>
+                    <input type="text" name="username" id="username" value="{{ old('username') }}" required autofocus autocomplete="username"
+                        class="w-full px-3.5 py-2.5 text-sm border rounded-xl outline-none transition-all focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D] @error('username') border-rose-400 bg-rose-50/40 @else border-slate-300 bg-white @enderror"
+                        placeholder="perangkat">
+                    @error('username')
                         <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
@@ -77,9 +78,21 @@
                 <!-- Password Input -->
                 <div>
                     <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
-                    <input type="password" name="password" id="password" required
-                        class="w-full px-3.5 py-2.5 text-sm border rounded-xl outline-none transition-all focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D] @error('password') border-rose-400 bg-rose-50/40 @else border-slate-300 bg-white @enderror"
-                        placeholder="••••••••">
+                    <div class="relative">
+                        <input type="password" name="password" id="password" required autocomplete="current-password"
+                            class="w-full px-3.5 py-2.5 pr-12 text-sm border rounded-xl outline-none transition-all focus:ring-2 focus:ring-[#14532D] focus:border-[#14532D] @error('password') border-rose-400 bg-rose-50/40 @else border-slate-300 bg-white @enderror"
+                            placeholder="Masukkan kata sandi">
+                        <button type="button" id="toggle-password" aria-label="Tampilkan kata sandi" aria-pressed="false" aria-controls="password"
+                            class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-[#14532D] focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#14532D]">
+                            <svg id="password-eye-show" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.25 12s3.5-6.25 9.75-6.25S21.75 12 21.75 12s-3.5 6.25-9.75 6.25S2.25 12 2.25 12Z" />
+                                <circle cx="12" cy="12" r="2.75" stroke-width="1.8" />
+                            </svg>
+                            <svg id="password-eye-hide" xmlns="http://www.w3.org/2000/svg" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m3 3 18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.9A10.9 10.9 0 0 1 12 5.75c6.25 0 9.75 6.25 9.75 6.25s-3.5 6.25-9.75 6.25a10 10 0 0 1-3.1-.5" />
+                            </svg>
+                        </button>
+                    </div>
                     @error('password')
                         <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
                     @enderror
@@ -91,6 +104,7 @@
                         <input type="checkbox" name="remember" class="rounded border-slate-300 text-[#14532D] focus:ring-[#14532D] mr-2 h-4 w-4">
                         <span class="font-medium">Ingat Saya</span>
                     </label>
+                    <a href="{{ route('password.request') }}" class="font-semibold text-emerald-800 hover:underline">Lupa kata sandi?</a>
                 </div>
 
                 <!-- Submit Button -->
@@ -108,6 +122,24 @@
     <footer class="text-center py-6 text-xs text-slate-400 font-medium">
         &copy; {{ date('Y') }} Pemerintah Desa Kalibening — Panel Administrasi Resmi
     </footer>
+    <script>
+        (() => {
+            const password = document.getElementById('password');
+            const toggle = document.getElementById('toggle-password');
+            const showIcon = document.getElementById('password-eye-show');
+            const hideIcon = document.getElementById('password-eye-hide');
+            if (!password || !toggle || !showIcon || !hideIcon) return;
+
+            toggle.addEventListener('click', () => {
+                const isVisible = password.type === 'text';
+                password.type = isVisible ? 'password' : 'text';
+                toggle.setAttribute('aria-pressed', String(!isVisible));
+                toggle.setAttribute('aria-label', isVisible ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi');
+                showIcon.classList.toggle('hidden', !isVisible);
+                hideIcon.classList.toggle('hidden', isVisible);
+            });
+        })();
+    </script>
 </body>
 </html>
 

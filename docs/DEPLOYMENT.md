@@ -22,9 +22,10 @@ Sebelum melakukan deployment, pastikan server memenuhi spesifikasi berikut:
   * `json`
   * `fileinfo`
   * `bcmath`
-  * `gd` atau `imagick`
   * `curl`
   * `zip`
+* **Batas Upload**: Aplikasi menerima setiap PDF SPJ hingga 20 MB. Foto JPG/JPEG/PNG dibatasi 3 MB per foto dan maksimal 9 foto per permintaan. Atur PHP `upload_max_filesize=20M`, `post_max_size=32M`, `max_file_uploads` minimal `20`, dan batas request Nginx/Apache minimal `32M`. Batas jumlah foto aplikasi lebih rendah daripada batas file PHP agar kiriman yang terlalu banyak dapat ditolak dengan pesan validasi.
+* **Batas PDF Gabungan**: Berkas sumber PDF dan foto dibatasi hingga 50 MB total, dengan hasil maksimal 200 halaman. Batas ini menjaga proses penggabungan tetap dalam kapasitas server.
 * **Database**: **MySQL 8.0+** atau **MariaDB 10.6+**
 * **Web Server**: **Nginx** (Direkomendasikan) atau **Apache 2.4+**
 * **Package Manager**:
@@ -83,18 +84,23 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=spj_kalibening_prod
 DB_USERNAME=spj_user
-DB_PASSWORD="PasswordKuatMySQLProduction123!"
+DB_PASSWORD="GANTI_DENGAN_SECRET_PRODUCTION"
 
-SESSION_DRIVER=database
+SESSION_DRIVER=file
 SESSION_LIFETIME=120
 SESSION_SECURE_COOKIE=true
 SESSION_HTTP_ONLY=true
 SESSION_SAME_SITE=lax
 
+CACHE_STORE=file
 FILESYSTEM_DISK=local
 LOG_CHANNEL=daily
 LOG_LEVEL=error
 ```
+
+Ganti placeholder password dari secret manager atau sumber aman sebelum deployment. Jangan commit `.env` atau menyalin password production ke dokumen/repository.
+
+Konfigurasi file ditujukan untuk satu server aplikasi dan memerlukan direktori `storage/` yang dapat ditulis. Untuk beberapa instance, gunakan Redis bersama untuk session dan cache. Jangan gunakan driver `database` sebelum migration tabel `sessions` dan `cache` tersedia dan diterapkan.
 
 ### 3.3 Database Migration & Asset Linking
 ```bash
@@ -104,6 +110,8 @@ php artisan migrate --force
 # 2. Buat symlink storage publik jika diperlukan
 php artisan storage:link
 ```
+
+Migration pada paket saat ini merupakan skema awal bertanggal `2026_10_06`. Petunjuk ini hanya cocok untuk database kosong atau database yang sudah memakai riwayat migration tersebut. Jika database masih memakai migration lama `2026_08_30` atau `2026_09_28`, jangan jalankan perintah di atas sebelum tersedia jalur upgrade yang sesuai.
 
 ### 3.4 Optimasi Performance Laravel
 ```bash
@@ -122,8 +130,8 @@ Berkas sensitif (Dokumen SPJ dan Foto Dokumentasi) tersimpan di direktori privat
 ```text
 /var/www/spj-kalibening/storage/app/private/
 ```
-* Berkas di direktori ini **TIDAK BUKAN** publik dan tidak terikat dengan symlink `public/storage`.
-* Berkas disajikan murni melalui Controller berotentikasi (`DokumenSpjController` dan `FotoDokumentasiController`) yang memverifikasi kepemilikan (*IDOR protection*) dan otentikasi pengguna sebelum mengalirkan (*stream*) berkas.
+* Berkas di direktori ini tidak dapat diakses langsung dari publik dan tidak terikat dengan symlink `public/storage`.
+* Berkas disajikan melalui route terautentikasi yang ditangani `TahapSpjController`; controller memeriksa role serta hubungan berkas dengan kegiatan dan tahap sebelum menampilkan atau mengunduh file.
 
 ### 4.2 File & Directory Permissions
 Atur kepemilikan direktori kepada user web server (misal: `www-data`):
@@ -158,6 +166,7 @@ server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
     server_name spj.kalibening.desa.id;
+    client_max_body_size 32M;
 
     root /var/www/spj-kalibening/public;
     index index.php;
@@ -225,28 +234,25 @@ Setiap kali melakukan deployment ke production, jalankan checklist verifikasi be
   - Attempt login salah ditolak dengan aman
   - Access route terproteksi tanpa login dialihkan ke `/login`
   - Logout berhasil dan membatalkan sesi
-- [ ] **Master Data**:
-  - Pengelolaan Bidang, Jenis Belanja, dan Template Kelengkapan berfungsi normal
-- [ ] **Kegiatan Desa**:
-  - Penambahan kegiatan desa baru berfungsi
-  - Pengeditan dan pembaruan data berjalan
-  - Fitur pengarsipan (*archive/unarchive*) berfungsi
-- [ ] **Alokasi & Checklist SPJ**:
-  - Alokasi Jenis Belanja otomatis merilis snapshot checklist SPJ
-  - Checklist dapat ditandai lengkap (`is_lengkap = true`)
-  - Rekalkulasi progress SPJ dihitung secara tepat (0% - 100%)
-- [ ] **Dokumen SPJ**:
-  - Upload dokumen (PDF/Gambar <= 10MB) berhasil
-  - Berkas tersimpan secara aman menggunakan UUID di `storage/app/private/`
-  - View (inline stream) dan Download dokumen berfungsi
-  - Akses langsung via URL publik `/storage/dokumen-spj/...` ditolak (404/403)
-- [ ] **Dokumentasi Foto**:
-  - Upload foto dokumentasi kegiatan berhasil
-  - Tampilan gallery foto dan view/download berfungsi
-- [ ] **Dashboard Monitoring**:
-  - KPI ringkasan total kegiatan, total anggaran, progress SPJ, dokumen, dan foto tampil sesuai data riil
-- [ ] **Search & Advanced Filtering**:
-  - Pencarian kata kunci, saring multi-kriteria, sorting, dan paginasi berfungsi normal
+- [ ] **Akun dan akses role**:
+  - Login, pengaturan kata sandi dan kode pemulihan, serta pemulihan kata sandi berfungsi
+  - Perangkat Desa, Sekretaris Desa, dan Kepala Desa hanya dapat menjalankan fungsi sesuai rolenya
+  - Pengelola Akun dapat mengelola akun tanpa mengubah role pengguna
+- [ ] **Kegiatan dan tahap**:
+  - Membuat dan mengubah kegiatan serta tahap berfungsi; nama kegiatan yang sama pada tahun yang sama ditolak
+  - Jenis belanja dan nominal realisasi dapat disimpan; nominal harus lebih dari Rp0 dan totalnya tidak melebihi anggaran awal
+- [ ] **Dokumen dan pemeriksaan SPJ**:
+  - PDF Dokumen Umum serta PDF jenis belanja dapat diunggah atau diganti (maksimal 20 MB per file)
+  - Sekretaris Desa dapat meloloskan atau mengembalikan PDF dengan catatan wajib saat meminta perbaikan
+  - Status lolos verifikasi dapat dibatalkan sebelum keputusan Kepala Desa
+- [ ] **Foto dan keputusan tahap**:
+  - Foto dapat diunggah, dilihat, diganti, dan dihapus (maksimal 3 MB per foto dan 9 foto per kiriman)
+  - Kepala Desa dapat melihat PDF Gabungan dan memutuskan tahap yang siap
+  - Perbaikan PDF/nominal kembali ke pemeriksaan Sekretaris Desa; perubahan foto saja kembali ke peninjauan Kepala Desa
+- [ ] **Dashboard, laporan, dan arsip**:
+  - Angka realisasi hanya menghitung tahap yang lolos Sekretaris Desa dan disetujui Kepala Desa
+  - Laporan kegiatan, bulanan, dan tahunan dapat dilihat serta diunduh
+  - Semua role dapat melihat arsip; hanya Perangkat Desa yang dapat mengarsipkan atau membuka kembali kegiatan
 - [ ] **Keamanan Production**:
   - HTTPS aktif tanpa mixed-content warning
   - Redirect HTTP ke HTTPS berjalan otomatis
