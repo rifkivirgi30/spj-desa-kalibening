@@ -215,6 +215,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/visual-refresh.css') }}?v=20261213">
 </head>
 <body class="h-full bg-[#F3F7F5] text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
 
@@ -309,7 +310,7 @@
         <!-- Right Content Area -->
         <div class="flex-1 flex flex-col min-w-0 min-h-screen">
             <!-- Topbar Header -->
-            <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
+            <header class="app-topbar bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
                 <!-- Top Gov Line -->
                 <div class="h-1 bg-gradient-to-r from-emerald-900 via-emerald-700 to-emerald-500 w-full"></div>
 
@@ -346,7 +347,7 @@
                                     @forelse($topbarNotifications as $notification)
                                         <a href="{{ $notification['url'] }}" class="block bg-white px-4 py-3 transition hover:bg-emerald-50">
                                             <div class="flex items-start justify-between gap-2"><p class="text-sm font-bold text-slate-900">{{ $notification['title'] }}</p><span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-rose-600" aria-label="Perlu ditindaklanjuti"></span></div>
-                                            <p class="mt-1 text-xs font-semibold text-slate-600">{{ $notification['source'] }} � {{ $notification['kegiatan'] }} � Tahap {{ $notification['tahap'] }}</p>
+                                            <p class="mt-1 text-xs font-semibold text-slate-600">{{ $notification['source'] }} · {{ $notification['kegiatan'] }}@if($notification['tahap']) · Tahap {{ $notification['tahap'] }}@endif</p>
                                             @if($notification['file'])<p class="mt-1 break-words text-xs text-slate-600">{{ $notification['file'] }}</p>@endif
                                             @if($notification['note'])<p class="mt-1 line-clamp-2 text-xs text-rose-700">Catatan: {{ $notification['note'] }}</p>@endif
                                         </a>
@@ -395,7 +396,7 @@
             </div>
 
             <!-- Footer -->
-            <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500 font-medium">
+            <footer class="app-footer bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500 font-medium">
                 <div class="max-w-7xl mx-auto px-4 space-y-1">
                     <p class="font-semibold text-slate-700">&copy; {{ date('Y') }} Pemerintah Desa Kalibening</p>
                     <p class="text-[11px] text-slate-400">Sistem Pengelolaan Dokumen Surat Pertanggungjawaban Kegiatan Desa Kalibening</p>

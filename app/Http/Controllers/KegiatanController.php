@@ -50,8 +50,8 @@ class KegiatanController extends Controller
         }
 
         match ($request->query('sort', 'terbaru')) {
-            'terlama' => $query->orderBy('tanggal_mulai')->orderBy('id'),
-            default => $query->orderByDesc('tanggal_mulai')->orderByDesc('id'),
+            'terlama' => $query->orderBy('tanggal_mulai')->orderBy('kegiatan_id'),
+            default => $query->orderByDesc('tanggal_mulai')->orderByDesc('kegiatan_id'),
         };
 
         $kegiatans = $query->paginate(10)->withQueryString();
@@ -69,7 +69,7 @@ class KegiatanController extends Controller
             );
         }
 
-        $bidangs = Bidang::orderBy('id')->get();
+        $bidangs = Bidang::orderBy('bidang_id')->get();
         $availableYears = Kegiatan::select('tahun')->distinct()->orderByDesc('tahun')->pluck('tahun');
         if ($availableYears->isEmpty()) {
             $availableYears = collect([(int) date('Y')]);
@@ -80,7 +80,7 @@ class KegiatanController extends Controller
 
     public function create(): View
     {
-        return view('kegiatan.create', ['bidangs' => Bidang::orderBy('id')->get()]);
+        return view('kegiatan.create', ['bidangs' => Bidang::orderBy('bidang_id')->get()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -134,7 +134,7 @@ class KegiatanController extends Controller
                 fn ($stage) => $stage->nominalRealisasiDisetujui()
             );
         }
-        $bidangs = Bidang::orderBy('id')->get();
+        $bidangs = Bidang::orderBy('bidang_id')->get();
         $availableYears = Kegiatan::where('status_arsip', true)->select('tahun')->distinct()->orderByDesc('tahun')->pluck('tahun');
 
         return view('kegiatan.selesai-index', compact('kegiatans', 'bidangs', 'availableYears'));
@@ -153,21 +153,8 @@ class KegiatanController extends Controller
         abort_unless(auth()->user()->hasRole('perangkat_desa'), 403);
         abort_if($kegiatan->status_arsip, 409, 'SPJ kegiatan ini sudah ditandai selesai.');
 
-        $kegiatan->load(['bidang', 'tahapKegiatans.dokumenSpj', 'tahapKegiatans.jenisBelanjas.jenisBelanja', 'tahapKegiatans.foto']);
-        $stages = $kegiatan->tahapKegiatans;
-        abort_if($stages->isEmpty(), 422, 'Kegiatan belum memiliki tahap SPJ.');
-
-        $requiresPhoto = str_contains(mb_strtolower($kegiatan->bidang->nama_bidang), 'pembangunan');
-        foreach ($stages as $stage) {
-            if (!$stage->hasVerifiedSpjDocuments()) {
-                return back()->withErrors(['status_arsip' => 'Semua PDF wajib pada setiap tahap harus lolos validasi Sekdes terlebih dahulu.']);
-            }
-            if ($requiresPhoto && $stage->foto->isEmpty()) {
-                return back()->withErrors(['status_arsip' => 'Setiap tahap bidang Pembangunan harus memiliki minimal satu foto dokumentasi.']);
-            }
-            if ($stage->status_persetujuan_kades !== 'disetujui') {
-                return back()->withErrors(['status_arsip' => 'Semua tahap harus disetujui Kades sebelum SPJ kegiatan ditandai selesai.']);
-            }
+        if ($issue = $kegiatan->archiveEligibilityIssue()) {
+            return back()->withErrors(['status_arsip' => $issue]);
         }
 
         $kegiatan->update(['status_arsip' => true]);
@@ -188,13 +175,26 @@ class KegiatanController extends Controller
     public function edit(Kegiatan $kegiatan): View
     {
         abort_unless(!$kegiatan->status_arsip, 409, 'Buka kembali kegiatan sebelum mengubah data.');
-        return view('kegiatan.edit', ['kegiatan' => $kegiatan, 'bidangs' => Bidang::orderBy('id')->get()]);
+        return view('kegiatan.edit', ['kegiatan' => $kegiatan, 'bidangs' => Bidang::orderBy('bidang_id')->get()]);
     }
 
     public function update(Request $request, Kegiatan $kegiatan): RedirectResponse
     {
         abort_unless(!$kegiatan->status_arsip, 409, 'Buka kembali kegiatan sebelum mengubah data.');
         $validated = $this->validatedKegiatan($request, $kegiatan);
+        $outOfRangeStage = $kegiatan->tahapKegiatans()
+            ->where(function ($query) use ($validated) {
+                $query->whereDate('tanggal', '<', $validated['tanggal_mulai'])
+                    ->orWhereDate('tanggal', '>', $validated['tanggal_selesai']);
+            })
+            ->orderBy('nomor_tahapan')
+            ->first();
+        if ($outOfRangeStage) {
+            return back()->withErrors([
+                'tanggal_mulai' => 'Rentang tanggal kegiatan tidak mencakup tanggal Tahapan Kegiatan '.$outOfRangeStage->nomor_tahapan.'. Sesuaikan tanggal tahapan terlebih dahulu.',
+            ])->withInput();
+        }
+
         $allocated = (int) DokumenJenisBelanja::whereHas('tahap', fn ($query) => $query->where('kegiatan_id', $kegiatan->id))->sum('nominal_realisasi');
         if ($allocated > (int) $validated['pagu_anggaran']) {
             return back()->withErrors(['pagu_anggaran' => 'Pagu anggaran tidak boleh lebih kecil daripada total realisasi yang sudah dicatat.'])->withInput();
@@ -239,7 +239,7 @@ class KegiatanController extends Controller
 
         $validated = $request->validate([
             'nama_kegiatan' => ['required', 'string', 'max:255'],
-            'bidang_id' => ['required', 'integer', 'exists:bidang,id'],
+            'bidang_id' => ['required', 'integer', 'exists:bidang,bidang_id'],
             'tahun' => ['required', 'integer', 'min:2000', 'max:2100'],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],

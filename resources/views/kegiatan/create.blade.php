@@ -10,7 +10,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Tambah Kegiatan Desa</h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1 font-medium">Lengkapi formulir di bawah ini untuk mencatat kegiatan pembangunan atau pemberdayaan desa baru.</p>
+
             </div>
             <a href="{{ route('kegiatan.index') }}" class="app-back-link self-start sm:self-auto">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

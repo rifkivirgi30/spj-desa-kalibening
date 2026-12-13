@@ -6,10 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use App\Models\Concerns\HasEntityPrimaryKey;
 
 class TahapKegiatan extends Model
 {
+    use HasEntityPrimaryKey;
+
     protected $table = 'tahapan_kegiatan';
+
+    protected $primaryKey = 'tahapan_kegiatan_id';
 
     public $timestamps = false;
 
@@ -26,7 +31,7 @@ class TahapKegiatan extends Model
 
     public function kegiatan(): BelongsTo
     {
-        return $this->belongsTo(Kegiatan::class);
+        return $this->belongsTo(Kegiatan::class, 'kegiatan_id', 'kegiatan_id');
     }
 
     public function jenisBelanjas(): HasMany

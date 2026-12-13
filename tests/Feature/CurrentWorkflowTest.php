@@ -119,7 +119,7 @@ class CurrentWorkflowTest extends TestCase
             $noteField => 'Mohon perbaiki halaman tanda tangan.',
         ])->assertSessionHas('status');
         $this->assertDatabaseHas('dokumen_umum', [
-            'id' => $document->id,
+            'dokumen_umum_id' => $document->dokumen_umum_id,
             'status_validasi' => 'perlu_perbaikan',
             'catatan_validasi' => 'Mohon perbaiki halaman tanda tangan.',
         ]);
@@ -128,10 +128,10 @@ class CurrentWorkflowTest extends TestCase
             'file_pdf' => $this->validPdf('perbaikan.pdf'),
         ])->assertSessionHas('status');
         $this->assertDatabaseHas('dokumen_umum', [
-            'id' => $document->id,
+            'dokumen_umum_id' => $document->dokumen_umum_id,
             'status_validasi' => 'menunggu_verifikasi',
             'catatan_validasi' => 'Mohon perbaiki halaman tanda tangan.',
-            'diverifikasi_pada' => null,
+            'divalidasi_pada' => null,
         ]);
     }
 
@@ -243,7 +243,7 @@ class CurrentWorkflowTest extends TestCase
             'lokasi_penyimpanan' => $path,
             'ukuran_file' => Storage::disk('local')->size($path),
             'status_validasi' => 'lolos_verifikasi',
-            'diverifikasi_pada' => now(),
+            'divalidasi_pada' => now(),
         ]);
 
         $kades = User::factory()->create(['role' => 'kepala_desa']);
@@ -313,7 +313,7 @@ class CurrentWorkflowTest extends TestCase
             'lokasi_penyimpanan' => $generalPath,
             'ukuran_file' => Storage::disk('local')->size($generalPath),
             'status_validasi' => 'lolos_verifikasi',
-            'diverifikasi_pada' => now()->subDay(),
+            'divalidasi_pada' => now()->subDay(),
         ]);
         $expensePath = 'spj-tahapan/'.$kegiatan->id.'/'.$tahap->id.'/jenis-belanja.pdf';
         Storage::disk('local')->put($expensePath, "%PDF-1.4\n%%EOF");
@@ -323,7 +323,7 @@ class CurrentWorkflowTest extends TestCase
             'ukuran_file' => Storage::disk('local')->size($expensePath),
             'status_validasi' => 'lolos_verifikasi',
             'catatan_validasi' => 'Catatan pemeriksaan sebelumnya.',
-            'diverifikasi_pada' => now()->subDay(),
+            'divalidasi_pada' => now()->subDay(),
         ]);
 
         $photoPath = 'foto-tahapan/'.$kegiatan->id.'/'.$tahap->id.'/foto.jpg';
@@ -343,7 +343,7 @@ class CurrentWorkflowTest extends TestCase
         ])->assertSessionHas('status');
 
         $this->assertDatabaseHas('tahapan_kegiatan', [
-            'id' => $tahap->id,
+            'tahapan_kegiatan_id' => $tahap->tahapan_kegiatan_id,
             'status_persetujuan_kades' => 'perlu_perbaikan',
             'catatan_kades' => 'Foto dokumentasi perlu diganti.',
         ]);
@@ -356,7 +356,7 @@ class CurrentWorkflowTest extends TestCase
         ])->assertSessionHas('status');
 
         $this->assertDatabaseHas('tahapan_kegiatan', [
-            'id' => $tahap->id,
+            'tahapan_kegiatan_id' => $tahap->tahapan_kegiatan_id,
             'status_persetujuan_kades' => 'menunggu_persetujuan',
             'catatan_kades' => 'Foto dokumentasi perlu diganti.',
         ]);
@@ -365,16 +365,22 @@ class CurrentWorkflowTest extends TestCase
 
         $sekdes = User::factory()->create(['role' => 'sekretaris_desa']);
         $this->actingAs($sekdes)->get(route('sekdes.review.index'))
-            ->assertOk()->assertDontSee($kegiatan->nama_kegiatan);
+            ->assertOk()->assertSee($kegiatan->nama_kegiatan);
+        $this->get(route('tahapan-spj.show', $kegiatan))
+            ->assertOk()
+            ->assertDontSee(route('tahapan-spj.verify', [$kegiatan, $tahap, $tahap->dokumenSpj->first()]))
+            ->assertSee(route('tahapan-spj.verify.cancel', [$kegiatan, $tahap, $tahap->dokumenSpj->first()]));
 
         $this->actingAs($kades)->post(route('kades.paket.decide', [$kegiatan, $tahap]), [
             'keputusan' => 'disetujui',
         ])->assertSessionHas('status');
         $this->assertDatabaseHas('tahapan_kegiatan', [
-            'id' => $tahap->id,
+            'tahapan_kegiatan_id' => $tahap->tahapan_kegiatan_id,
             'status_persetujuan_kades' => 'disetujui',
             'catatan_kades' => null,
         ]);
+        $this->actingAs($sekdes)->get(route('sekdes.review.index'))
+            ->assertOk()->assertDontSee($kegiatan->nama_kegiatan);
     }
 
     public function test_dashboard_counts_spending_only_after_secretary_verification_and_kades_approval(): void
@@ -402,7 +408,7 @@ class CurrentWorkflowTest extends TestCase
             'lokasi_penyimpanan' => $generalPath,
             'ukuran_file' => Storage::disk('local')->size($generalPath),
             'status_validasi' => 'lolos_verifikasi',
-            'diverifikasi_pada' => now(),
+            'divalidasi_pada' => now(),
         ]);
         $allocation = $tahap->jenisBelanjas()->firstOrFail();
         $allocation->update([
@@ -410,7 +416,7 @@ class CurrentWorkflowTest extends TestCase
             'lokasi_penyimpanan' => $path,
             'ukuran_file' => Storage::disk('local')->size($path),
             'status_validasi' => 'lolos_verifikasi',
-            'diverifikasi_pada' => now(),
+            'divalidasi_pada' => now(),
         ]);
 
         $tahap->update(['status_persetujuan_kades' => 'disetujui']);
@@ -440,7 +446,7 @@ class CurrentWorkflowTest extends TestCase
             'lokasi_penyimpanan' => $generalPath,
             'ukuran_file' => Storage::disk('local')->size($generalPath),
             'status_validasi' => 'lolos_verifikasi',
-            'diverifikasi_pada' => now(),
+            'divalidasi_pada' => now(),
         ]);
         $allocation = $tahap->jenisBelanjas()->firstOrFail();
         $allocation->update([

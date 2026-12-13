@@ -5,6 +5,7 @@ namespace App\View\Composers;
 use App\Models\Kegiatan;
 use App\Models\DokumenJenisBelanja;
 use App\Models\User;
+use App\Models\TahapKegiatan;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
@@ -31,6 +32,8 @@ class WorkflowNotificationComposer
         $items = collect();
 
         foreach ($kegiatans as $kegiatan) {
+            $requiresPhoto = str_contains(mb_strtolower((string) $kegiatan->bidang?->nama_bidang), 'pembangunan');
+
             foreach ($kegiatan->tahapKegiatans as $tahap) {
                 $documents = $tahap->spjDocuments();
 
@@ -79,11 +82,24 @@ class WorkflowNotificationComposer
                     ));
                 }
 
-                $requiresPhoto = str_contains(mb_strtolower((string) $kegiatan->bidang?->nama_bidang), 'pembangunan');
-                if ($user->hasRole('kepala_desa')
-                    && $tahap->status_persetujuan_kades === 'menunggu_persetujuan'
+                $stageReadyForKades = $tahap->status_persetujuan_kades === 'menunggu_persetujuan'
                     && $tahap->hasVerifiedSpjDocuments()
-                    && (! $requiresPhoto || $tahap->foto->isNotEmpty())) {
+                    && (! $requiresPhoto || $tahap->foto->isNotEmpty());
+
+                if ($user->hasRole('perangkat_desa') && $stageReadyForKades) {
+                    $items->push($this->item(
+                        'Validasi Sekdes selesai; tahap diajukan kepada Kades',
+                        'Sekretaris Desa',
+                        $kegiatan,
+                        $tahap,
+                        'Paket SPJ Tahap '.$tahap->nomor_tahapan,
+                        null,
+                        route('tahapan-spj.show', $kegiatan).'#tahap-'.$tahap->id
+                    ));
+                }
+
+                if ($user->hasRole('kepala_desa')
+                    && $stageReadyForKades) {
                     $items->push($this->item(
                         'Paket tahap menunggu keputusan',
                         'Sekretaris Desa',
@@ -95,6 +111,18 @@ class WorkflowNotificationComposer
                     ));
                 }
             }
+
+            if ($user->hasRole('perangkat_desa') && $kegiatan->canBeArchived()) {
+                $items->push($this->item(
+                    'Kegiatan siap diarsipkan',
+                    'Kepala Desa',
+                    $kegiatan,
+                    null,
+                    'Semua tahapan telah lolos validasi dan disetujui',
+                    null,
+                    route('tahapan-spj.show', $kegiatan).'#archive-ready'
+                ));
+            }
         }
 
         return $items->sortByDesc(fn (array $item) => $item['sort'])->take(8)->values();
@@ -104,7 +132,7 @@ class WorkflowNotificationComposer
         string $title,
         string $source,
         Kegiatan $kegiatan,
-        $tahap,
+        ?TahapKegiatan $tahap,
         ?string $file,
         ?string $note,
         string $url
@@ -113,11 +141,11 @@ class WorkflowNotificationComposer
             'title' => $title,
             'source' => $source,
             'kegiatan' => $kegiatan->nama_kegiatan,
-            'tahap' => $tahap->nomor_tahapan,
+            'tahap' => $tahap?->nomor_tahapan,
             'file' => $file,
             'note' => $note,
             'url' => $url,
-            'sort' => $tahap->tanggal?->timestamp ?? 0,
+            'sort' => $tahap?->tanggal?->timestamp ?? now()->timestamp,
         ];
     }
 

@@ -14,7 +14,7 @@
                     <span class="font-bold text-slate-900">{{ $kegiatan->nama_kegiatan }}</span>
                 </div>
                 <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Edit Kegiatan Desa</h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1 font-medium">Perbarui rincian informasi data kegiatan desa.</p>
+
             </div>
             <a href="{{ route('kegiatan.show', $kegiatan) }}" class="app-back-link self-start sm:self-auto">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

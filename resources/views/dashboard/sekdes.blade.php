@@ -5,7 +5,7 @@
     <header class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Sekretaris Desa</p>
         <h1 class="mt-1 text-2xl font-extrabold text-slate-900">Dashboard Validasi SPJ</h1>
-        <p class="mt-1 text-sm text-slate-600">Pantau PDF SPJ yang perlu divalidasi. Hasil validasi dan catatan perbaikan dicatat pada halaman validasi.</p>
+
     </header>
 
     <section class="grid gap-4 sm:grid-cols-3">
@@ -15,7 +15,7 @@
     </section>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex sm:items-center sm:justify-between">
-        <div><h2 class="text-lg font-bold text-slate-900">Antrean Validasi</h2><p class="mt-1 text-sm text-slate-600">Validasi PDF dan nominal realisasi, lalu catat hasilnya. Catatan wajib diisi jika berkas perlu diperbaiki.</p></div>
+        <div><h2 class="text-lg font-bold text-slate-900">Antrean Validasi</h2></div>
         <a href="{{ route('sekdes.review.index') }}" class="mt-4 inline-flex rounded-lg bg-[#1E3A5F] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#162d4a] sm:mt-0">Buka Validasi SPJ</a>
     </section>
 </div>

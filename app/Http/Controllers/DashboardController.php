@@ -15,7 +15,7 @@ class DashboardController extends Controller
     public function index(): View
     {
         $kegiatans = Kegiatan::with(['bidang', 'tahapKegiatans.jenisBelanjas', 'tahapKegiatans.dokumenSpj', 'tahapKegiatans.foto'])
-            ->orderByDesc('tahun')->orderByDesc('id')->get();
+            ->orderByDesc('tahun')->orderByDesc('kegiatan_id')->get();
         $totalRequirements = 0;
         $completedRequirements = 0;
         foreach ($kegiatans as $kegiatan) {

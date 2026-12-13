@@ -4,10 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Concerns\HasEntityPrimaryKey;
 
 class FotoTahapKegiatan extends Model
 {
+    use HasEntityPrimaryKey;
+
     protected $table = 'foto_kegiatan';
+
+    protected $primaryKey = 'foto_kegiatan_id';
 
     public $timestamps = false;
 

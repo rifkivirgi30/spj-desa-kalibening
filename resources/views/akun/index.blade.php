@@ -10,7 +10,7 @@
             <div>
                 <p class="text-[11px] font-bold uppercase tracking-[.16em] text-emerald-200">Pengaturan Pengguna</p>
                 <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Kelola Akun</h1>
-                <p class="mt-1 text-sm text-emerald-50/85">Kelola informasi akun, kata sandi, dan kode pemulihan.</p>
+
             </div>
             <span class="inline-flex w-fit rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/20">
                 {{ auth()->user()->hasRole('kepala_desa') ? 'Kepala Desa' : (auth()->user()->hasRole('sekretaris_desa') ? 'Sekretaris Desa' : 'Perangkat Desa') }}
@@ -38,7 +38,7 @@
     <section class="app-page-card overflow-hidden rounded-3xl border bg-white">
         <div class="border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6">
             <h2 class="text-lg font-extrabold text-slate-900">Pengaturan Keamanan Awal</h2>
-            <p class="mt-1 text-sm text-slate-600">Ganti kata sandi awal dan buat kode pemulihan dalam satu langkah.</p>
+
         </div>
         <form method="POST" action="{{ route('akun.security.setup') }}">
             @csrf @method('PUT')
@@ -90,7 +90,7 @@
     <section class="app-page-card overflow-hidden rounded-3xl border bg-white">
         <div class="border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6">
             <h2 class="text-lg font-extrabold text-slate-900">Ganti Kata Sandi</h2>
-            <p class="mt-1 text-sm text-slate-600">Masukkan kata sandi saat ini, lalu tentukan kata sandi baru.</p>
+
         </div>
         <form method="POST" action="{{ route('akun.password.update') }}">
             @csrf @method('PUT')
@@ -229,7 +229,7 @@
 
         <section class="app-page-card overflow-hidden rounded-3xl border bg-white">
             <div class="flex flex-col gap-1 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <div><h2 class="text-lg font-extrabold text-slate-900">Daftar Akun</h2><p class="mt-0.5 text-xs text-slate-500">Ubah identitas akun atau hapus akun pengguna.</p></div>
+                <div><h2 class="text-lg font-extrabold text-slate-900">Daftar Akun</h2></div>
                 <span class="rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-700 ring-1 ring-slate-200">{{ $users->count() }} akun</span>
             </div>
             <div class="space-y-3 p-3 md:hidden">

@@ -4,7 +4,7 @@
 <main class="mx-auto w-full max-w-6xl space-y-5 sm:space-y-7">
     <header class="relative overflow-hidden rounded-3xl border border-emerald-900/10 bg-gradient-to-br from-[#103d28] to-[#1c7040] p-5 text-white shadow-lg shadow-emerald-950/10 sm:p-7">
         <div class="absolute -right-12 -top-14 h-44 w-44 rounded-full border-[24px] border-white/5"></div>
-        <div class="relative"><p class="text-[11px] font-bold uppercase tracking-[.16em] text-emerald-200">Ruang Kerja Sekretaris Desa</p><h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Validasi Dokumen SPJ</h1><p class="mt-2 max-w-2xl text-sm leading-relaxed text-emerald-50/85">Validasi PDF SPJ dan nominal realisasi. Tahap yang sudah lolos tetap terlihat sampai Kades memberi keputusan.</p></div>
+        <div class="relative"><p class="text-[11px] font-bold uppercase tracking-[.16em] text-emerald-200">Ruang Kerja Sekretaris Desa</p><h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Validasi Dokumen SPJ</h1></div>
     </header>
     <section class="space-y-3">
         @forelse($kegiatans as $kegiatan)
@@ -18,7 +18,7 @@
                 </div>
             </article>
         @empty
-            <div class="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center shadow-sm"><span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5 2a8 8 0 11-16 0 8 8 0 0116 0z"/></svg></span><p class="mt-3 font-bold text-slate-900">Tidak ada tahap untuk ditampilkan</p><p class="mt-1 text-sm text-slate-500">Semua tahap sudah diputuskan Kades atau belum memiliki PDF lengkap untuk diperiksa.</p></div>
+            <div class="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center shadow-sm"><span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5 2a8 8 0 11-16 0 8 8 0 0116 0z"/></svg></span><p class="mt-3 font-bold text-slate-900">Tidak ada tahap untuk ditampilkan</p></div>
         @endforelse
     </section>
 </main>

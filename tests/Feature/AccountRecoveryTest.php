@@ -173,10 +173,10 @@ class AccountRecoveryTest extends TestCase
         $this->actingAs($manager);
 
         $this->delete(route('akun.destroy', $manager))->assertStatus(422);
-        $this->assertDatabaseHas('user', ['id' => $manager->id]);
+        $this->assertDatabaseHas('user', ['user_id' => $manager->user_id]);
 
         $this->delete(route('akun.destroy', $target))->assertRedirect(route('akun.index'));
-        $this->assertDatabaseMissing('user', ['id' => $target->id]);
+        $this->assertDatabaseMissing('user', ['user_id' => $target->user_id]);
     }
 
     public function test_non_manager_cannot_create_edit_or_delete_accounts(): void
@@ -195,7 +195,7 @@ class AccountRecoveryTest extends TestCase
             'name' => 'Nama Diubah',
         ])->assertForbidden();
         $this->delete(route('akun.destroy', $target))->assertForbidden();
-        $this->assertDatabaseHas('user', ['id' => $target->id, 'username' => $target->username]);
+        $this->assertDatabaseHas('user', ['user_id' => $target->user_id, 'username' => $target->username]);
     }
 
     public function test_changing_password_preserves_a_null_remember_token(): void

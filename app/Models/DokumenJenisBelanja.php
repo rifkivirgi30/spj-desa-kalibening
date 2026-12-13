@@ -4,19 +4,24 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Concerns\HasEntityPrimaryKey;
 
 class DokumenJenisBelanja extends Model
 {
+    use HasEntityPrimaryKey;
+
     protected $table = 'dokumen_jenis_belanja';
+
+    protected $primaryKey = 'dokumen_jenis_belanja_id';
 
     public $timestamps = false;
 
     protected $fillable = [
         'tahapan_kegiatan_id', 'jenis_belanja_id', 'nominal_realisasi', 'nama_file',
-        'lokasi_penyimpanan', 'ukuran_file', 'status_validasi', 'catatan_validasi', 'diverifikasi_pada',
+        'lokasi_penyimpanan', 'ukuran_file', 'status_validasi', 'catatan_validasi', 'divalidasi_pada',
     ];
 
-    protected $casts = ['nominal_realisasi' => 'integer', 'ukuran_file' => 'integer', 'diverifikasi_pada' => 'datetime'];
+    protected $casts = ['nominal_realisasi' => 'integer', 'ukuran_file' => 'integer', 'divalidasi_pada' => 'datetime'];
 
     public function getStatusValidasiLabelAttribute(): string
     {

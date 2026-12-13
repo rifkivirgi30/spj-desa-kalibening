@@ -8,7 +8,7 @@
         <a href="{{ route('akun.index') }}" class="app-back-link">&larr; Kelola Akun</a>
         <div class="mt-4">
             <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Ubah Akun</h1>
-            <p class="mt-1 text-sm text-slate-600">Perbarui nama atau username akun. Role akun tidak dapat diubah.</p>
+
         </div>
     </header>
 

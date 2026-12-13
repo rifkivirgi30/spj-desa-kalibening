@@ -6,13 +6,17 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Str;
+use App\Models\Concerns\HasEntityPrimaryKey;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
+    use HasEntityPrimaryKey;
 
     protected $table = 'user';
+
+    protected $primaryKey = 'user_id';
 
     /**
      * The attributes that are mass assignable.

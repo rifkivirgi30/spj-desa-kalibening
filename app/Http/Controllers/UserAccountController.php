@@ -79,7 +79,7 @@ class UserAccountController extends Controller
         $recoveryUser = null;
 
         if (is_numeric($userId) && is_numeric($verifiedAt) && now()->timestamp - (int) $verifiedAt <= 600) {
-            $recoveryUser = User::query()->select(['id', 'username'])->find((int) $userId);
+            $recoveryUser = User::query()->select(['user_id', 'username'])->find((int) $userId);
         }
 
         if (! $recoveryUser) {

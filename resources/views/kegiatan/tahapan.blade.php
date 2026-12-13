@@ -13,8 +13,8 @@
         <p class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">{{ $errors->first('status_arsip') }}</p>
     @endif
     @if(auth()->user()->hasRole('perangkat_desa') && $canFinishSpj)
-        <section class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-            <div><h2 class="font-bold text-emerald-950">Semua tahap sudah disetujui Kades</h2><p class="mt-1 text-sm text-emerald-800">Pemindahan tidak terjadi otomatis. Jika Perangkat Desa memastikan tidak ada tahap tambahan, pindahkan kegiatan secara manual ke halaman Arsip.</p></div>
+        <section id="archive-ready" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+            <div><h2 class="font-bold text-emerald-950">Semua tahap sudah disetujui Kades</h2></div>
             <form method="POST" action="{{ route('kegiatan.arsip.archive', $kegiatan) }}" onsubmit="return confirm('Pindahkan SPJ kegiatan ini ke halaman Arsip? Kegiatan akan keluar dari daftar kerja dan menjadi hanya-baca.')">
                 @csrf
                 <button class="rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white">Pindahkan ke Arsip</button>
@@ -40,6 +40,9 @@
     @forelse($kegiatan->tahapKegiatans as $tahap)
         @php
             $totalTahap = $tahap->jenisBelanjas->sum('nominal_realisasi');
+            $realisasiTahapLain = $kegiatan->tahapKegiatans
+                ->reject(fn ($item) => (int) $item->id === (int) $tahap->id)
+                ->sum(fn ($item) => $item->jenisBelanjas->sum('nominal_realisasi'));
             $allocatedJenisIds = $tahap->jenisBelanjas->pluck('jenis_belanja_id')->map(fn ($id) => (string) $id)->all();
             $stageJenisBelanjaTree = $jenisBelanjaTree;
             $stageLockedByKades = $tahap->status_persetujuan_kades === 'disetujui';
@@ -58,9 +61,9 @@
             </div>
             @if($tahap->catatan_kades)<div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900"><p class="font-bold">Catatan Kades:</p><p class="mt-1 whitespace-pre-line">{{ $tahap->catatan_kades }}</p></div>@endif
             @if($stageLockedByKades)<p class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">Kades telah menyetujui tahap ini. Tanggal tahap, nominal, dan berkas terkunci kecuali tahap dibuka kembali untuk perbaikan.</p>@endif
-            @if(auth()->user()->hasRole('perangkat_desa') && !$stageLockedByKades)<form method="POST" action="{{ route('tahapan-spj.stage.update', [$kegiatan, $tahap]) }}" class="flex flex-wrap items-end gap-2 rounded-lg bg-slate-50 p-3">@csrf @method('PUT')<div><label class="mb-1 block text-xs font-semibold text-slate-600">Tanggal tahap</label><input type="date" name="tanggal" value="{{ $tahap->tanggal?->format('Y-m-d') }}" required class="rounded-lg border-slate-300">@error('tanggal')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror</div><button class="rounded-lg border border-slate-300 px-3 py-2 text-sm">Simpan Tanggal Tahap</button></form>@endif
+            @if(auth()->user()->hasRole('perangkat_desa') && !$stageLockedByKades)<form method="POST" action="{{ route('tahapan-spj.stage.update', [$kegiatan, $tahap]) }}" class="flex flex-wrap items-end gap-2 rounded-lg bg-slate-50 p-3">@csrf @method('PUT')<div><label class="mb-1 block text-xs font-semibold text-slate-600">Tanggal tahap</label><input type="date" name="tanggal" value="{{ $tahap->tanggal?->format('Y-m-d') }}" min="{{ $kegiatan->tanggal_mulai->format('Y-m-d') }}" max="{{ $kegiatan->tanggal_selesai->format('Y-m-d') }}" required class="rounded-lg border-slate-300">@error('tanggal')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror</div><button class="rounded-lg border border-slate-300 px-3 py-2 text-sm">Simpan Tanggal Tahap</button></form>@endif
 <div class="grid grid-cols-1 gap-5">
-                <article class="space-y-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50/60 p-4 shadow-sm sm:p-5">
+                <article class="space-y-4 rounded-2xl border-2 border-emerald-200 bg-white p-4 shadow-sm sm:p-5">
                     <div><h3 class="font-bold">Dokumen Umum Tahap {{ $tahap->nomor_tahapan }}</h3></div>
                     @php $general = $tahap->dokumenSpj->first(); @endphp
                     @if(auth()->user()->hasRole('perangkat_desa') && !$stageLockedByKades)
@@ -76,13 +79,12 @@
                             default => 'border-slate-300 bg-slate-100 text-slate-800',
                         })
                         <div class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-3">
-                            <p class="min-w-0 flex-1 break-all text-sm font-semibold text-slate-900">{{ $general->nama_file }}</p>
+                            <p class="min-w-0 break-all text-sm font-semibold text-slate-900">{{ $general->nama_file }}</p>
                             <span class="inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-extrabold shadow-sm {{ $generalStatusClass }}"><span class="h-2 w-2 rounded-full bg-current"></span>{{ $general->status_validasi_label }}</span>
                         </div>
-                        @if($general->diverifikasi_pada)<p class="text-sm text-slate-600">Diperiksa terakhir: {{ $general->diverifikasi_pada->format('d/m/Y H:i') }}</p>@endif
+                        @if($general->divalidasi_pada)<p class="text-sm text-slate-600">Divalidasi terakhir: {{ $general->divalidasi_pada->format('d/m/Y H:i') }}</p>@endif
                         <div class="flex flex-wrap gap-2">
                             <a class="rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50" href="{{ route('tahapan-spj.pdf.view', [$kegiatan, $tahap, $general]) }}" target="_blank">Lihat PDF</a>
-                            <a class="rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50" href="{{ route('tahapan-spj.pdf.download', [$kegiatan, $tahap, $general]) }}">Download</a>
                             @if(auth()->user()->hasRole('perangkat_desa') && !$stageLockedByKades)
                                 <form method="POST" action="{{ route('tahapan-spj.pdf.destroy', [$kegiatan, $tahap]) }}" onsubmit="return confirm('Hapus PDF dokumen umum ini? Tahap akan kembali belum lengkap dan perlu diajukan ulang.')">
                                     @csrf @method('DELETE')
@@ -96,22 +98,24 @@
                     @endif
                 </article>
 
-                <article class="space-y-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50/60 p-4 shadow-sm sm:p-5">
-                    <div><h3 class="font-bold">SPJ Jenis Belanja Tahap {{ $tahap->nomor_tahapan }}</h3><p class="text-sm text-slate-600">Unggah satu PDF untuk setiap jenis belanja yang dipilih.</p></div>
+                <article class="space-y-4 rounded-2xl border-2 border-blue-200 bg-white p-4 shadow-sm sm:p-5">
+                    <div><h3 class="font-bold">SPJ per Jenis Belanja — Tahap {{ $tahap->nomor_tahapan }}</h3></div>
 
                     @if(auth()->user()->hasRole('perangkat_desa') && !$stageLockedByKades && ($stageJenisBelanjaTree->isNotEmpty() || $tahap->jenisBelanjas->isNotEmpty()))
-                        <form method="POST" action="{{ route('tahapan-spj.allocation.store', [$kegiatan, $tahap]) }}" enctype="multipart/form-data" class="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 sm:p-4" id="jenis-belanja-form-{{ $tahap->id }}">@csrf
+                        <form method="POST" action="{{ route('tahapan-spj.allocation.store', [$kegiatan, $tahap]) }}" enctype="multipart/form-data" class="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 sm:p-4" id="jenis-belanja-form-{{ $tahap->id }}" data-pagu-anggaran="{{ (int) $kegiatan->pagu_anggaran }}" data-realisasi-tahap-lain="{{ (int) $realisasiTahapLain }}">
+                            @csrf
                             @if($stageJenisBelanjaTree->isNotEmpty())
-                                <div class="rounded-lg border border-slate-200 bg-white p-3">
-                                    <label for="jenis-belanja-select-{{ $tahap->id }}" class="mb-1 block text-xs font-bold uppercase text-slate-600">Pilih jenis belanja untuk tahap ini</label>
-                                    <select id="jenis-belanja-select-{{ $tahap->id }}" class="w-full rounded-lg border-slate-300 bg-white text-sm"><option value="" selected>Pilih tingkat pertama</option>@foreach($stageJenisBelanjaTree as $root)<option value="root:{{ $root['id'] }}">{{ $root['code'] }} — {{ $root['name'] }}</option>@endforeach</select>
-                                    <p id="jenis-belanja-selection-{{ $tahap->id }}" class="mt-1 text-xs text-slate-600" aria-live="polite"></p>
-                                    <button type="button" id="jenis-belanja-add-{{ $tahap->id }}" class="mt-2 hidden rounded-lg border border-emerald-700 bg-white px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-50">Tambahkan Jenis Belanja</button>
+                                <div class="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
+                                    <label for="jenis-belanja-select-{{ $tahap->id }}" class="block text-sm font-semibold text-slate-700">Pilih jenis belanja</label>
+                                    <select id="jenis-belanja-select-{{ $tahap->id }}" aria-describedby="jenis-belanja-help-{{ $tahap->id }} jenis-belanja-selection-{{ $tahap->id }}" class="w-full rounded-lg border-slate-300 bg-white text-sm"><option value="" selected>Pilih tingkat pertama</option>@foreach($stageJenisBelanjaTree as $root)<option value="root:{{ $root['id'] }}">{{ $root['code'] }} — {{ $root['name'] }}</option>@endforeach</select>
+                                    <span id="jenis-belanja-help-{{ $tahap->id }}" class="sr-only">Pilih tingkat pertama, tingkat kedua, lalu rincian jenis belanja.</span>
+                                    <p id="jenis-belanja-selection-{{ $tahap->id }}" class="text-sm font-medium text-emerald-900" aria-live="polite"></p>
+                                    <button type="button" id="jenis-belanja-add-{{ $tahap->id }}" class="hidden rounded-lg border border-emerald-700 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-50">Tambahkan Jenis Belanja</button>
                                 </div>
                             @endif
                             <button id="jenis-belanja-submit-{{ $tahap->id }}" class="rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white">Simpan Jenis Belanja, Nominal, dan PDF</button>
                             <div>
-                                <h4 class="mb-2 text-xs font-bold uppercase text-slate-600">Jenis belanja dan nominal tahap</h4>
+                                <h4 class="mb-2 font-bold text-slate-900">Jenis Belanja dan Nominal Tahap</h4>
                                 <div id="jenis-belanja-selected-{{ $tahap->id }}" class="space-y-2">
                                     @foreach($tahap->jenisBelanjas as $alokasi)
                                         <div data-allocation-row data-jenis-id="{{ $alokasi->jenis_belanja_id }}" class="grid gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
@@ -128,12 +132,11 @@
                                                     <div class="mt-2 space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700">
                                                         <div class="flex flex-wrap items-center gap-2">
                                                             <span class="font-semibold text-slate-500">PDF saat ini:</span>
-                                                            <span class="min-w-0 flex-1 break-all font-semibold text-slate-900">{{ $alokasi->nama_file }}</span>
+                                                            <span class="min-w-0 break-all font-semibold text-slate-900">{{ $alokasi->nama_file }}</span>
                                                             <span class="inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-extrabold shadow-sm {{ $expenseStatusClass }}"><span class="h-2 w-2 rounded-full bg-current"></span>{{ $alokasi->status_validasi_label }}</span>
                                                         </div>
                                                         <div class="flex flex-wrap items-center gap-3">
                                                             <a class="inline-flex items-center justify-center rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-800 transition hover:bg-blue-50" target="_blank" href="{{ route('tahapan-spj.realisasi.pdf.view', [$kegiatan, $tahap, $alokasi]) }}">Lihat PDF</a>
-                                                            <a class="inline-flex items-center justify-center rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50" href="{{ route('tahapan-spj.realisasi.pdf.download', [$kegiatan, $tahap, $alokasi]) }}">Download</a>
                                                             <button type="submit" form="hapus-pdf-jenis-{{ $tahap->id }}-{{ $alokasi->id }}" class="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-800 transition hover:bg-rose-50" onclick="return confirm('Hapus PDF jenis belanja ini? Jenis belanja dan nominalnya tetap tersimpan.')">Hapus PDF</button>
                                                         </div>
                                                         @if($alokasi->catatan_validasi)<p class="rounded bg-rose-50 p-2 text-rose-800">Catatan validasi Sekdes: {{ $alokasi->catatan_validasi }}</p>@endif
@@ -144,12 +147,13 @@
                                         </div>
                                     @endforeach
                                 </div>
-                                <p id="jenis-belanja-empty-{{ $tahap->id }}" class="{{ $tahap->jenisBelanjas->isNotEmpty() ? 'hidden' : '' }} rounded-lg border border-dashed border-slate-300 bg-white p-3 text-sm text-slate-600">Belum ada jenis belanja untuk tahap ini. Pilih jenis belanja dari menu di atas; kolom nominal dan unggah PDF akan muncul setelah jenis dipilih.</p>
+                                <p id="jenis-belanja-budget-error-{{ $tahap->id }}" class="hidden rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm font-medium text-rose-800" role="alert" aria-live="polite"></p>
+                                <p id="jenis-belanja-empty-{{ $tahap->id }}" class="{{ $tahap->jenisBelanjas->isNotEmpty() ? 'hidden' : '' }} rounded-lg border border-dashed border-slate-300 bg-white p-3 text-sm text-slate-600">Belum ada jenis belanja yang dipilih.</p>
                                 @foreach($errors->getMessages() as $field => $messages)@if($field === 'jenis_belanja_ids' || str_starts_with($field, 'jenis_belanja_ids.') || $field === 'nominal_realisasis' || str_starts_with($field, 'nominal_realisasis.'))<p class="mt-1 text-xs text-rose-700">{{ $messages[0] }}</p>@endif @endforeach
                             </div>
 
                             @error('jenis_belanja_files')<p class="text-xs text-rose-700">{{ $message }}</p>@enderror
-                            <p class="text-xs text-slate-600">PDF wajib diunggah untuk jenis belanja baru. Jika nominal diubah, unggah PDF revisi untuk jenis belanja tersebut.</p>
+                            <p class="text-sm text-slate-600">PDF wajib untuk jenis belanja baru. Unggah PDF revisi jika nominal diubah. Maksimal 20 MB per file.</p>
                         </form>
                         @foreach($tahap->jenisBelanjas->whereNotNull('nama_file') as $alokasiFile)
                             <form id="hapus-pdf-jenis-{{ $tahap->id }}-{{ $alokasiFile->id }}" method="POST" action="{{ route('tahapan-spj.realisasi.pdf.destroy', [$kegiatan, $tahap, $alokasiFile]) }}" class="hidden">
@@ -161,10 +165,54 @@
                                 const select = document.getElementById('jenis-belanja-select-{{ $tahap->id }}');
                                 const selectedList = document.getElementById('jenis-belanja-selected-{{ $tahap->id }}');
                                 const emptyState = document.getElementById('jenis-belanja-empty-{{ $tahap->id }}');
+                                const budgetError = document.getElementById('jenis-belanja-budget-error-{{ $tahap->id }}');
+                                const form = document.getElementById('jenis-belanja-form-{{ $tahap->id }}');
                                 const selection = document.getElementById('jenis-belanja-selection-{{ $tahap->id }}');
                                 const addButton = document.getElementById('jenis-belanja-add-{{ $tahap->id }}');
                                 const hierarchy = @js($stageJenisBelanjaTree);
-                                if (!selectedList || !emptyState) return;
+                                if (!selectedList || !emptyState || !form || !budgetError) return;
+
+                                const paguAnggaran = Number(form.dataset.paguAnggaran || 0);
+                                const realisasiTahapLain = Number(form.dataset.realisasiTahapLain || 0);
+                                const parseNominal = (value) => Number(String(value).replace(/\D/g, '') || 0);
+                                const formatNominal = (value) => new Intl.NumberFormat('id-ID').format(value);
+                                const validatePagu = () => {
+                                    const nominalInputs = Array.from(selectedList.querySelectorAll('input[name="nominal_realisasis[]"]'));
+                                    const totalRencana = realisasiTahapLain + nominalInputs.reduce((sum, input) => sum + parseNominal(input.value), 0);
+                                    const melebihiPagu = totalRencana > paguAnggaran;
+
+                                    budgetError.textContent = melebihiPagu
+                                        ? `Total realisasi menjadi Rp ${formatNominal(totalRencana)} dan melebihi pagu anggaran Rp ${formatNominal(paguAnggaran)}. Kurangi nominal sebelum menyimpan.`
+                                        : '';
+                                    budgetError.classList.toggle('hidden', !melebihiPagu);
+                                    nominalInputs.forEach((input) => {
+                                        input.setAttribute('aria-invalid', melebihiPagu ? 'true' : 'false');
+                                        input.classList.toggle('border-rose-500', melebihiPagu);
+                                        input.classList.toggle('bg-rose-50', melebihiPagu);
+                                    });
+
+                                    return !melebihiPagu;
+                                };
+
+                                selectedList.addEventListener('input', (event) => {
+                                    if (event.target.matches('input[name="nominal_realisasis[]"]')) validatePagu();
+                                });
+                                selectedList.addEventListener('focusout', (event) => {
+                                    if (event.target.matches('input[name="nominal_realisasis[]"]')) validatePagu();
+                                });
+                                form.addEventListener('submit', (event) => {
+                                    if (validatePagu()) return;
+                                    event.preventDefault();
+                                    const digitsOnly = (value) => String(value).replace(/\D/g, '');
+                                    selectedList.querySelectorAll('input[name="nominal_realisasis[]"]').forEach((input) => {
+                                        const digits = digitsOnly(input.value);
+                                        input.value = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                                    });
+                                    selectedList.querySelector('input[name="nominal_realisasis[]"]:invalid')?.focus();
+                                    if (!selectedList.querySelector('input[name="nominal_realisasis[]"]:invalid')) {
+                                        selectedList.querySelector('input[name="nominal_realisasis[]"]')?.focus();
+                                    }
+                                });
 
                                 const selectedIds = new Set(Array.from(selectedList.querySelectorAll('[data-allocation-row]')).map((row) => String(row.dataset.jenisId)));
                                 let currentRoot = null;
@@ -255,6 +303,7 @@
                                     row.append(titleWrap, label, fileWrap, remove);
                                     selectedList.append(row);
                                     emptyState.classList.add('hidden');
+                                    validatePagu();
                                 };
 
                                 selectedList.addEventListener('click', (event) => {
@@ -264,6 +313,7 @@
                                     selectedIds.delete(String(row.dataset.jenisId));
                                     row.remove();
                                     emptyState.classList.toggle('hidden', selectedList.querySelectorAll('[data-allocation-row]').length > 0);
+                                    validatePagu();
                                 });
                                 if (select) select.addEventListener('change', () => {
                                     const value = select.value;
@@ -321,10 +371,10 @@
                                             default => 'border-slate-300 bg-slate-100 text-slate-800',
                                         })
                                         <div class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-3">
-                                            <span class="min-w-0 flex-1 break-all text-sm font-semibold text-slate-900">{{ $expenseDocument->nama_file }}</span>
+                                            <span class="min-w-0 break-all text-sm font-semibold text-slate-900">{{ $expenseDocument->nama_file }}</span>
                                             <span class="inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-extrabold shadow-sm {{ $expenseStatusClass }}"><span class="h-2 w-2 rounded-full bg-current"></span>{{ $expenseDocument->status_validasi_label }}</span>
                                         </div>
-                                        <div class="flex flex-wrap gap-2"><a class="rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50" href="{{ route('tahapan-spj.realisasi.pdf.view', [$kegiatan, $tahap, $expenseDocument]) }}" target="_blank">Lihat PDF</a><a class="rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50" href="{{ route('tahapan-spj.realisasi.pdf.download', [$kegiatan, $tahap, $expenseDocument]) }}">Download</a></div>
+                                        <div class="flex flex-wrap gap-2"><a class="rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50" href="{{ route('tahapan-spj.realisasi.pdf.view', [$kegiatan, $tahap, $expenseDocument]) }}" target="_blank">Lihat PDF</a></div>
                                         @if($expenseDocument->catatan_validasi)<p class="rounded-lg bg-rose-50 p-2 text-sm text-rose-800">Catatan validasi Sekdes: {{ $expenseDocument->catatan_validasi }}</p>@endif
                                         @if(!$sekdesLockedByKades && in_array($expenseDocument->status_validasi, ['menunggu_verifikasi', 'perlu_perbaikan'], true))@include('kegiatan.partials.verifikasi-dokumen', ['dokumen' => $expenseDocument, 'kegiatan' => $kegiatan, 'tahap' => $tahap, 'isRealisasi' => true])@endif
                                         @if(!$sekdesLockedByKades && $expenseDocument->status_validasi === 'lolos_verifikasi')@include('kegiatan.partials.batalkan-verifikasi', ['dokumen' => $expenseDocument, 'kegiatan' => $kegiatan, 'tahap' => $tahap, 'isRealisasi' => true])@endif
@@ -343,7 +393,7 @@
             </div>
 
             @if($isPembangunan && auth()->user()->hasRole('perangkat_desa'))
-                <article class="space-y-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50/60 p-4 shadow-sm sm:p-5">
+                <article class="space-y-4 rounded-2xl border-2 border-violet-200 bg-white p-4 shadow-sm sm:p-5">
                     <div class="flex items-start justify-between gap-3">
                         <h3 class="min-w-0 pt-1 text-sm font-bold leading-snug sm:text-base">Dokumentasi Kegiatan Tahap {{ $tahap->nomor_tahapan }}</h3>
                         <div class="shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-right sm:px-3">
@@ -361,7 +411,6 @@
                                 @error('foto_files')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror
                                 @foreach($errors->getMessages() as $field => $messages)@if(str_starts_with($field, 'foto_files.'))<p class="mt-1 text-xs text-rose-700">{{ $messages[0] }}</p>@endif @endforeach
                                 @error('foto')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror
-                                <p class="mt-1 text-xs text-slate-500">Di HP, pilihan kamera atau galeri mengikuti browser. Di komputer, pilih foto dari folder.</p>
                             </div>
                             <div class="flex flex-wrap items-end gap-2">
                                 <div><label for="stage-progress-{{ $tahap->id }}" class="mb-1 block text-xs font-semibold text-slate-600">Progres fisik (%) opsional</label><input id="stage-progress-{{ $tahap->id }}" type="number" name="progres_fisik" min="0" max="100" value="{{ $tahap->progres_fisik }}" class="w-36 rounded-lg border-slate-300">@error('progres_fisik')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror</div>
@@ -380,7 +429,7 @@
                             })();
                         </script>
                     @endif
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">@forelse($tahap->foto as $foto)<figure class="overflow-hidden rounded-xl border border-slate-200"><a href="{{ route('tahapan-spj.photo.view', [$kegiatan, $tahap, $foto]) }}" target="_blank"><img src="{{ route('tahapan-spj.photo.view', [$kegiatan, $tahap, $foto]) }}" alt="Dokumentasi tahap {{ $tahap->nomor_tahapan }}" class="aspect-[4/3] w-full bg-slate-100 object-contain"></a><div class="flex flex-wrap items-center gap-x-3 gap-y-1 p-2 text-xs sm:gap-3 sm:text-sm"><a class="shrink-0 whitespace-nowrap text-blue-700 hover:underline" href="{{ route('tahapan-spj.photo.download', [$kegiatan, $tahap, $foto]) }}">Download</a>@if(auth()->user()->hasRole('perangkat_desa') && !$stageLockedByKades)<details><summary class="cursor-pointer whitespace-nowrap text-amber-700 hover:underline">Ganti Foto</summary><form id="ganti-foto-{{ $foto->id }}" method="POST" action="{{ route('tahapan-spj.photo.replace', [$kegiatan, $tahap, $foto]) }}" enctype="multipart/form-data" class="mt-2 space-y-2">@csrf @method('PUT')<label class="block text-xs font-semibold">Pilih foto pengganti<input type="file" name="file_foto" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required class="mt-1 block w-full text-xs">@error('file_foto')<span class="text-rose-700">{{ $message }}</span>@enderror</label><button class="text-xs font-semibold">Simpan Foto Pengganti</button></form></details><form id="hapus-foto-{{ $foto->id }}" method="POST" action="{{ route('tahapan-spj.photo.destroy', [$kegiatan, $tahap, $foto]) }}" class="shrink-0">@csrf @method('DELETE')<button class="whitespace-nowrap text-rose-700 hover:underline">Hapus</button></form>@endif</div></figure>@empty<p class="text-sm text-slate-500 sm:col-span-2 lg:col-span-3">Belum ada foto pada tahap ini.</p>@endforelse</div>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">@forelse($tahap->foto as $foto)<figure class="overflow-hidden rounded-xl border border-slate-200"><a href="{{ route('tahapan-spj.photo.view', [$kegiatan, $tahap, $foto]) }}" target="_blank"><img src="{{ route('tahapan-spj.photo.view', [$kegiatan, $tahap, $foto]) }}" alt="Dokumentasi tahap {{ $tahap->nomor_tahapan }}" class="aspect-[4/3] w-full bg-slate-100 object-contain"></a><div class="flex flex-wrap items-center gap-x-3 gap-y-1 p-2 text-xs sm:gap-3 sm:text-sm">@if(auth()->user()->hasRole('perangkat_desa') && !$stageLockedByKades)<details><summary class="cursor-pointer whitespace-nowrap text-amber-700 hover:underline">Ganti Foto</summary><form id="ganti-foto-{{ $foto->id }}" method="POST" action="{{ route('tahapan-spj.photo.replace', [$kegiatan, $tahap, $foto]) }}" enctype="multipart/form-data" class="mt-2 space-y-2">@csrf @method('PUT')<label class="block text-xs font-semibold">Pilih foto pengganti<input type="file" name="file_foto" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required class="mt-1 block w-full text-xs">@error('file_foto')<span class="text-rose-700">{{ $message }}</span>@enderror</label><button class="text-xs font-semibold">Simpan Foto Pengganti</button></form></details><form id="hapus-foto-{{ $foto->id }}" method="POST" action="{{ route('tahapan-spj.photo.destroy', [$kegiatan, $tahap, $foto]) }}" class="shrink-0">@csrf @method('DELETE')<button class="whitespace-nowrap text-rose-700 hover:underline">Hapus</button></form>@endif</div></figure>@empty<p class="text-sm text-slate-500 sm:col-span-2 lg:col-span-3">Belum ada foto pada tahap ini.</p>@endforelse</div>
                 </article>
             @endif
         </section>
@@ -389,7 +438,7 @@
 
     @if(auth()->user()->hasRole('perangkat_desa') && $isPembangunan && $kegiatan->tahapKegiatans->count() < 4)
         <form method="POST" action="{{ route('tahapan-spj.stage.store', $kegiatan) }}" class="flex flex-wrap items-end gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">@csrf
-            <div><label class="mb-1 block text-xs font-bold uppercase text-slate-600">Tanggal tahap berikutnya</label><input type="date" name="tanggal" required value="{{ old('tanggal') }}" class="rounded-lg border-slate-300">@error('tanggal')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror</div>
+            <div><label class="mb-1 block text-xs font-bold uppercase text-slate-600">Tanggal tahap berikutnya</label><input type="date" name="tanggal" min="{{ $kegiatan->tanggal_mulai->format('Y-m-d') }}" max="{{ $kegiatan->tanggal_selesai->format('Y-m-d') }}" required value="{{ old('tanggal') }}" class="rounded-lg border-slate-300">@error('tanggal')<p class="mt-1 text-xs text-rose-700">{{ $message }}</p>@enderror</div>
             <button class="rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white">Tambah Tahap {{ $kegiatan->tahapKegiatans->count() + 1 }}</button>
             <p class="basis-full text-xs text-slate-600">Tahap dapat ditambah sesuai kebutuhan, maksimal 4 tahap untuk bidang Pembangunan.</p>
         </form>

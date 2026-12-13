@@ -17,10 +17,10 @@ class LaporanController extends Controller
 {
     public function index(): View
     {
-        $kegiatans = Kegiatan::with('bidang:id,nama_bidang')
+        $kegiatans = Kegiatan::with('bidang:bidang_id,nama_bidang')
             ->orderByDesc('tahun')
             ->orderBy('nama_kegiatan')
-            ->get(['id', 'bidang_id', 'nama_kegiatan', 'tahun', 'tanggal_mulai', 'tanggal_selesai']);
+            ->get(['kegiatan_id', 'bidang_id', 'nama_kegiatan', 'tahun', 'tanggal_mulai', 'tanggal_selesai']);
         $activityOptions = $kegiatans->map(function (Kegiatan $kegiatan) {
             $months = [];
             $month = $kegiatan->tanggal_mulai->copy()->startOfMonth();
@@ -52,7 +52,7 @@ class LaporanController extends Controller
 
     public function activity(Request $request): View
     {
-        $data = $request->validate(['kegiatan_id' => ['required', 'integer', 'exists:kegiatan,id']]);
+        $data = $request->validate(['kegiatan_id' => ['required', 'integer', 'exists:kegiatan,kegiatan_id']]);
         $report = $this->activityData(Kegiatan::findOrFail($data['kegiatan_id']));
 
         return view('laporan.activity', compact('report'));
@@ -70,7 +70,7 @@ class LaporanController extends Controller
 
     private function activityPdf(Request $request, string $disposition): Response
     {
-        $data = $request->validate(['kegiatan_id' => ['required', 'integer', 'exists:kegiatan,id']]);
+        $data = $request->validate(['kegiatan_id' => ['required', 'integer', 'exists:kegiatan,kegiatan_id']]);
         $report = $this->activityData(Kegiatan::findOrFail($data['kegiatan_id']));
         $activityName = Str::slug($report['kegiatan']->nama_kegiatan) ?: 'kegiatan';
 
@@ -226,7 +226,11 @@ class LaporanController extends Controller
             ->whereNotNull('nama_file')
             ->where('status_validasi', 'lolos_verifikasi')
             ->get()
-            ->filter(fn (DokumenJenisBelanja $allocation) => $allocation->tahap->hasVerifiedSpjDocuments())
+            ->filter(fn (DokumenJenisBelanja $allocation) =>
+                $allocation->tahap !== null
+                && $allocation->tahap->kegiatan !== null
+                && $allocation->tahap->hasVerifiedSpjDocuments()
+            )
             ->values();
 
         $stageSummaries = $allocations->groupBy('tahapan_kegiatan_id')->map(function ($items) {
@@ -258,7 +262,7 @@ class LaporanController extends Controller
             'start' => $start,
             'end' => $end,
             'completed_activities' => $completedActivities,
-            'activities_with_realization' => $stageSummaries->pluck('kegiatan.id')->unique()->count(),
+            'activities_with_realization' => $stageSummaries->pluck('kegiatan.kegiatan_id')->unique()->count(),
             'stage_summaries' => $stageSummaries,
             'total_realization' => (int) $allocations->sum('nominal_realisasi'),
             'document_count' => $documents->count(),

@@ -9,7 +9,7 @@
         <div>
             <p class="text-[11px] font-bold uppercase tracking-[.16em] text-emerald-200">Penyimpanan Kegiatan</p>
             <h1 class="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Arsip</h1>
-            <p class="mt-1 max-w-2xl text-sm text-emerald-50/85">Kegiatan yang sudah dipindahkan dari daftar kerja. Data serta berkas tetap dapat dilihat dan diunduh.</p>
+
         </div>
     </header>
 
@@ -65,7 +65,7 @@
                             <td class="p-4 text-center"><a href="{{ route('kegiatan.arsip.show', $kegiatan) }}" class="rounded-lg bg-[#1E3A5F] px-3 py-2 text-xs font-bold text-white">Detail</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="p-12 text-center"><p class="font-bold text-slate-800">Belum ada kegiatan dalam arsip.</p><p class="mt-1 text-sm text-slate-500">Kegiatan akan muncul di sini setelah seluruh tahap disetujui Kades dan Perangkat Desa memindahkannya ke arsip.</p></td></tr>
+                        <tr><td colspan="5" class="p-12 text-center"><p class="font-bold text-slate-800">Belum ada kegiatan dalam arsip.</p></td></tr>
                     @endforelse
                 </tbody>
             </table>

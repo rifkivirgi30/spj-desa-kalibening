@@ -39,27 +39,27 @@ class TahapSpjController extends Controller
             'tahapKegiatans.dokumenSpj',
             'tahapKegiatans.foto',
         ]);
-        $jenisBelanjaTree = JenisBelanja::query()
-            ->whereNull('parent_id')
-            ->with('children.children')
-            ->orderBy('kode')
-            ->get()
+        $jenisBelanja = JenisBelanja::query()->orderBy('kode')->get();
+        $jenisBelanjaTree = $jenisBelanja
+            ->filter(fn (JenisBelanja $item) => $item->level() === 1)
             ->map(fn (JenisBelanja $root) => [
                 'id' => (string) $root->id,
                 'code' => $root->kode,
                 'name' => $root->nama_jenis_belanja,
-                'groups' => $root->children->map(fn (JenisBelanja $group) => [
-                    'id' => (string) $group->id,
-                    'code' => $group->kode,
-                    'name' => $group->nama_jenis_belanja,
-                    'leaves' => $group->children
-                        ->filter(fn (JenisBelanja $leaf) => $leaf->children->isEmpty())
-                        ->map(fn (JenisBelanja $leaf) => [
-                            'id' => (string) $leaf->id,
-                            'code' => $leaf->kode,
-                            'name' => $leaf->nama_jenis_belanja,
-                        ])->values()->all(),
-                ])->filter(fn (array $group) => $group['leaves'] !== [])->values()->all(),
+                'groups' => $jenisBelanja
+                    ->filter(fn (JenisBelanja $group) => $group->level() === 2 && $group->parentCode() === $root->kode)
+                    ->map(fn (JenisBelanja $group) => [
+                        'id' => (string) $group->id,
+                        'code' => $group->kode,
+                        'name' => $group->nama_jenis_belanja,
+                        'leaves' => $jenisBelanja
+                            ->filter(fn (JenisBelanja $leaf) => $leaf->level() === 3 && $leaf->parentCode() === $group->kode)
+                            ->map(fn (JenisBelanja $leaf) => [
+                                'id' => (string) $leaf->id,
+                                'code' => $leaf->kode,
+                                'name' => $leaf->nama_jenis_belanja,
+                            ])->values()->all(),
+                    ])->filter(fn (array $group) => $group['leaves'] !== [])->values()->all(),
             ])
             ->filter(fn (array $root) => $root['groups'] !== [])->values();
         if (auth()->user()->hasRole('sekretaris_desa')) {
@@ -253,7 +253,7 @@ class TahapSpjController extends Controller
         $this->ensureStageCanBeEdited($tahap);
         $data = $request->validate([
             'jenis_belanja_ids' => ['required', 'array', 'min:1'],
-            'jenis_belanja_ids.*' => ['required', 'integer', 'distinct', Rule::exists('jenis_belanja', 'id')],
+            'jenis_belanja_ids.*' => ['required', 'integer', 'distinct', Rule::exists('jenis_belanja', 'jenis_belanja_id')],
             'nominal_realisasis' => ['required', 'array', 'min:1'],
             'nominal_realisasis.*' => ['required', 'integer', 'min:1'],
             'jenis_belanja_files' => ['sometimes', 'array'],
@@ -266,7 +266,7 @@ class TahapSpjController extends Controller
             throw ValidationException::withMessages(['nominal_realisasis' => 'Isi nominal untuk setiap jenis belanja yang dipilih.']);
         }
 
-        $jenisBelanjas = JenisBelanja::whereIn('id', $jenisIds)->get()->keyBy(fn (JenisBelanja $jenis) => (int) $jenis->id);
+        $jenisBelanjas = JenisBelanja::whereIn('jenis_belanja_id', $jenisIds)->get()->keyBy(fn (JenisBelanja $jenis) => (int) $jenis->jenis_belanja_id);
         if ($jenisBelanjas->count() !== count($jenisIds) || $jenisBelanjas->contains(fn (JenisBelanja $jenis) => !$jenis->isAllocatable())) {
             throw ValidationException::withMessages(['jenis_belanja_ids' => 'Pilih rincian jenis belanja yang valid pada tingkat terakhir.']);
         }
@@ -346,12 +346,12 @@ class TahapSpjController extends Controller
                             'ukuran_file' => Storage::disk('local')->size($path),
                             'status_validasi' => 'menunggu_verifikasi',
                             'catatan_validasi' => null,
-                            'diverifikasi_pada' => null,
+                            'divalidasi_pada' => null,
                         ]);
                     } elseif ($allocationChanged && $existing?->nama_file) {
                         $values = array_merge($values, [
                             'status_validasi' => 'menunggu_verifikasi',
-                            'diverifikasi_pada' => null,
+                            'divalidasi_pada' => null,
                         ]);
                     }
 
@@ -402,7 +402,7 @@ class TahapSpjController extends Controller
                 ->get()
                 ->each(fn (DokumenJenisBelanja $allocation) => $allocation->update([
                     'status_validasi' => 'menunggu_verifikasi',
-                    'diverifikasi_pada' => null,
+                    'divalidasi_pada' => null,
                 ]));
             $tahap->update(['status_persetujuan_kades' => 'belum_diajukan']);
         });
@@ -439,7 +439,7 @@ class TahapSpjController extends Controller
                         'lokasi_penyimpanan' => $path,
                         'ukuran_file' => Storage::disk('local')->size($path),
                         'status_validasi' => 'menunggu_verifikasi',
-                        'diverifikasi_pada' => null,
+                        'divalidasi_pada' => null,
                     ]
                 );
                 $tahap->update([
@@ -505,7 +505,7 @@ class TahapSpjController extends Controller
                 'ukuran_file' => null,
                 'status_validasi' => 'menunggu_verifikasi',
                 'catatan_validasi' => null,
-                'diverifikasi_pada' => null,
+                'divalidasi_pada' => null,
             ]);
             $tahap->update([
                 'status_persetujuan_kades' => 'belum_diajukan',
@@ -551,7 +551,7 @@ class TahapSpjController extends Controller
             $file->update([
                 'status_validasi' => $data[$statusField],
                 'catatan_validasi' => $data[$noteField] ?? null,
-                'diverifikasi_pada' => $checkedAt,
+                'divalidasi_pada' => $checkedAt,
             ]);
 
             $tahap->unsetRelation('dokumenSpj');
@@ -670,6 +670,7 @@ class TahapSpjController extends Controller
             ])->withInput();
         }
         $hasProgressInput = array_key_exists('progres_fisik', $data);
+        $statusAfterPhotoChange = $this->statusAfterPhotoChange($tahap);
         $progressChanged = $hasProgressInput
             && $tahap->progres_fisik !== ($data['progres_fisik'] === null ? null : (int) $data['progres_fisik']);
         $stageContentChanged = $files->isNotEmpty() || $progressChanged;
@@ -681,7 +682,7 @@ class TahapSpjController extends Controller
         }
         $storedPaths = [];
         try {
-            DB::transaction(function () use ($files, $kegiatan, $tahap, $hasProgressInput, $stageContentChanged, $data, &$storedPaths): void {
+            DB::transaction(function () use ($files, $kegiatan, $tahap, $hasProgressInput, $stageContentChanged, $statusAfterPhotoChange, $data, &$storedPaths): void {
                 foreach ($files as $file) {
                     $mime = $file->getMimeType();
                     $extension = match ($mime) {
@@ -710,9 +711,7 @@ class TahapSpjController extends Controller
                     $tahap->update(['progres_fisik' => $data['progres_fisik'] ?? null]);
                 }
                 if ($stageContentChanged) {
-                    $tahap->update([
-                        'status_persetujuan_kades' => 'belum_diajukan',
-                    ]);
+                    $tahap->update(['status_persetujuan_kades' => $statusAfterPhotoChange]);
                 }
             });
         } catch (Throwable $exception) {
@@ -735,11 +734,10 @@ class TahapSpjController extends Controller
         abort_unless($tahap->kegiatan_id === $kegiatan->id && $foto->tahapan_kegiatan_id === $tahap->id, 404);
         $this->ensureStageCanBeEdited($tahap);
         $path = $foto->lokasi_penyimpanan;
-        DB::transaction(function () use ($foto, $tahap): void {
+        $statusAfterPhotoChange = $this->statusAfterPhotoChange($tahap);
+        DB::transaction(function () use ($foto, $tahap, $statusAfterPhotoChange): void {
             $foto->delete();
-            $tahap->update([
-                'status_persetujuan_kades' => 'belum_diajukan',
-            ]);
+            $tahap->update(['status_persetujuan_kades' => $statusAfterPhotoChange]);
         });
         $fileRemoved = $this->deleteStoredPaths([$path], 'penghapusan foto dokumentasi');
 
@@ -773,16 +771,15 @@ class TahapSpjController extends Controller
             return back()->withErrors(['foto' => 'Foto pengganti gagal disimpan.']);
         }
         $oldPath = $foto->lokasi_penyimpanan;
+        $statusAfterPhotoChange = $this->statusAfterPhotoChange($tahap);
         try {
-            DB::transaction(function () use ($foto, $tahap, $file, $newPath): void {
+            DB::transaction(function () use ($foto, $tahap, $file, $newPath, $statusAfterPhotoChange): void {
                 $foto->update([
                     'nama_file' => $file->getClientOriginalName(),
                     'lokasi_penyimpanan' => $newPath,
                     'ukuran_file' => Storage::disk('local')->size($newPath),
                 ]);
-                $tahap->update([
-                    'status_persetujuan_kades' => 'belum_diajukan',
-                ]);
+                $tahap->update(['status_persetujuan_kades' => $statusAfterPhotoChange]);
             });
         } catch (Throwable $exception) {
             $this->deleteStoredPaths([$newPath], 'rollback penggantian foto');
@@ -809,20 +806,17 @@ class TahapSpjController extends Controller
         })->values();
     }
 
+    private function statusAfterPhotoChange(TahapKegiatan $tahap): string
+    {
+        return $tahap->status_persetujuan_kades === 'perlu_perbaikan'
+            && $tahap->hasVerifiedSpjDocuments()
+                ? 'menunggu_persetujuan'
+                : 'belum_diajukan';
+    }
+
     private function allStagesApproved(Kegiatan $kegiatan): bool
     {
-        $stages = $kegiatan->tahapKegiatans;
-        if ($stages->isEmpty()) {
-            return false;
-        }
-
-        $requiresPhoto = str_contains(mb_strtolower($kegiatan->bidang->nama_bidang), 'pembangunan');
-
-        return $stages->every(fn (TahapKegiatan $stage) =>
-            $stage->hasVerifiedSpjDocuments()
-            && (!$requiresPhoto || $stage->foto->isNotEmpty())
-            && $stage->status_persetujuan_kades === 'disetujui'
-        );
+        return $kegiatan->canBeArchived();
     }
 
     private function ensureSpjIsActive(Kegiatan $kegiatan): void
@@ -868,6 +862,13 @@ class TahapSpjController extends Controller
     private function stageDateOrderError(Kegiatan $kegiatan, int $stageNumber, string $date): ?string
     {
         $proposedDate = Carbon::parse($date)->startOfDay();
+        $activityStart = Carbon::parse($kegiatan->tanggal_mulai)->startOfDay();
+        $activityEnd = Carbon::parse($kegiatan->tanggal_selesai)->startOfDay();
+
+        if ($proposedDate->lessThan($activityStart) || $proposedDate->greaterThan($activityEnd)) {
+            return 'Tanggal tahapan kegiatan harus berada di antara tanggal mulai dan tanggal selesai kegiatan.';
+        }
+
         $previousDate = $kegiatan->tahapKegiatans()
             ->where('nomor_tahapan', '<', $stageNumber)
             ->orderByDesc('nomor_tahapan')
@@ -920,7 +921,7 @@ class TahapSpjController extends Controller
     {
         $user = auth()->user();
         abort_unless($user && $user->hasRole('perangkat_desa', 'sekretaris_desa', 'kepala_desa'), 403);
-        abort_unless($user->hasRole('perangkat_desa', 'sekretaris_desa') || $this->readyStages($kegiatan)->contains('id', $tahap->id), 404);
+        abort_unless($user->hasRole('perangkat_desa', 'sekretaris_desa') || $this->readyStages($kegiatan)->contains('tahapan_kegiatan_id', $tahap->tahapan_kegiatan_id), 404);
     }
 
     private function authorizeStageRealisasi(Kegiatan $kegiatan, TahapKegiatan $tahap, DokumenJenisBelanja $realisasi): void
@@ -931,14 +932,14 @@ class TahapSpjController extends Controller
             && $realisasi->lokasi_penyimpanan, 404);
         $user = auth()->user();
         abort_unless($user && $user->hasRole('perangkat_desa', 'sekretaris_desa', 'kepala_desa'), 403);
-        abort_unless($user->hasRole('perangkat_desa', 'sekretaris_desa') || $this->readyStages($kegiatan)->contains('id', $tahap->id), 404);
+        abort_unless($user->hasRole('perangkat_desa', 'sekretaris_desa') || $this->readyStages($kegiatan)->contains('tahapan_kegiatan_id', $tahap->tahapan_kegiatan_id), 404);
     }
 
     private function authorizeStagePhoto(Kegiatan $kegiatan, TahapKegiatan $tahap): void
     {
         $user = auth()->user();
         abort_unless($user && $user->hasRole('perangkat_desa', 'sekretaris_desa', 'kepala_desa'), 403);
-        abort_unless($user->hasRole('perangkat_desa', 'sekretaris_desa') || $this->readyStages($kegiatan)->contains('id', $tahap->id), 404);
+        abort_unless($user->hasRole('perangkat_desa', 'sekretaris_desa') || $this->readyStages($kegiatan)->contains('tahapan_kegiatan_id', $tahap->tahapan_kegiatan_id), 404);
     }
 
     private function deleteStoredPaths(iterable $paths, string $context): bool

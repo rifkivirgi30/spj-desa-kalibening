@@ -30,7 +30,7 @@ class ManagePerangkatAccount extends Command
     {
         $this->table(
             ['Username', 'Nama', 'Role', 'Pengelola Akun'],
-            User::query()->orderBy('id')->get()->map(fn (User $user): array => [
+            User::query()->orderBy('user_id')->get()->map(fn (User $user): array => [
                 $user->username,
                 $user->name,
                 $user->role,

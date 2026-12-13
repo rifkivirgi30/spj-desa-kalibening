@@ -10,7 +10,7 @@
             <a href="{{ route('kegiatan.arsip.index') }}" class="app-back-link">&larr; Daftar Arsip</a>
             <p class="mt-3 text-sm text-slate-500">{{ $kegiatan->tahun }} · {{ $kegiatan->bidang->nama_bidang }}</p>
             <h1 class="mt-1 text-2xl font-extrabold text-slate-900">{{ $kegiatan->nama_kegiatan }}</h1>
-            <p class="mt-1 text-sm text-emerald-800">Kegiatan ini telah diverifikasi dan disetujui. Halaman ini hanya untuk melihat dan mengunduh berkas.</p>
+
         </div>
         @if(auth()->user()->hasRole('perangkat_desa'))
             <form method="POST" action="{{ route('kegiatan.arsip.reopen', $kegiatan) }}" onsubmit="return confirm('Buka kembali kegiatan ini? Kegiatan akan masuk ke daftar kerja, tetapi berkas dan persetujuan yang ada tetap tersimpan.')">
@@ -43,9 +43,9 @@
             <div class="space-y-2">
                 <h3 class="font-bold">Dokumen SPJ Tahap {{ $tahap->nomor_tahapan }}</h3>
                 @foreach($tahap->spjDocuments()->filter(fn ($document) => $document->status_validasi === 'lolos_verifikasi')->sortBy(fn ($document) => $document instanceof \App\Models\DokumenUmum ? '0' : '1-'.($document->jenisBelanja?->kode ?? '')) as $dokumen)
-                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <div class="flex flex-wrap items-center justify-start gap-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
                         <p class="break-all text-sm font-medium">{{ $dokumen instanceof \App\Models\DokumenUmum ? 'Dokumen Umum' : 'PDF '.$dokumen->jenisBelanja?->nama_jenis_belanja }} · {{ $dokumen->nama_file }}</p>
-                        <div class="flex gap-3 text-sm"><a target="_blank" class="text-blue-700 hover:underline" href="{{ route('tahapan-spj.pdf.view', [$kegiatan, $tahap, $dokumen]) }}">Lihat</a><a class="text-emerald-700 hover:underline" href="{{ route('tahapan-spj.pdf.download', [$kegiatan, $tahap, $dokumen]) }}">Download</a></div>
+                        <div class="flex gap-3 text-sm"><a target="_blank" class="text-blue-700 hover:underline" href="{{ route('tahapan-spj.pdf.view', [$kegiatan, $tahap, $dokumen]) }}">Lihat</a></div>
                     </div>
                 @endforeach
             </div>

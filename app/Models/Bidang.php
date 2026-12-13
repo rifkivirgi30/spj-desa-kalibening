@@ -4,12 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\HasEntityPrimaryKey;
 
 class Bidang extends Model
 {
     use HasFactory;
+    use HasEntityPrimaryKey;
 
     protected $table = 'bidang';
+
+    protected $primaryKey = 'bidang_id';
 
     public $timestamps = false;
 

@@ -7,8 +7,8 @@
 <div class="space-y-5">
     <section class="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <header class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
-            <div><a href="{{ route('laporan.index') }}" class="app-back-link">&larr; Daftar laporan</a><p class="mt-3 text-sm text-slate-500">{{ $kegiatan->bidang->nama_bidang }} · {{ $kegiatan->tahun }}</p><h1 class="mt-1 text-2xl font-extrabold">{{ $kegiatan->nama_kegiatan }}</h1><p class="mt-1 text-sm text-slate-600">Laporan ringkasan kegiatan</p></div>
-            <div class="flex flex-wrap gap-2"><a href="{{ route('laporan.kegiatan.pdf.view', ['kegiatan_id' => $kegiatan->id]) }}" target="_blank" rel="noopener" class="rounded-xl border border-emerald-800 px-4 py-2.5 text-sm font-bold text-emerald-900">Lihat Laporan</a><a href="{{ route('laporan.kegiatan.pdf', ['kegiatan_id' => $kegiatan->id]) }}" class="rounded-xl bg-[#14532D] px-4 py-2.5 text-sm font-bold text-white">Unduh PDF</a></div>
+            <div><a href="{{ route('laporan.index') }}" class="app-back-link">&larr; Daftar laporan</a><p class="mt-3 text-sm text-slate-500">{{ $kegiatan->bidang->nama_bidang }} · {{ $kegiatan->tahun }}</p><h1 class="mt-1 text-2xl font-extrabold">{{ $kegiatan->nama_kegiatan }}</h1></div>
+            <div><a href="{{ route('laporan.kegiatan.pdf.view', ['kegiatan_id' => $kegiatan->id]) }}" target="_blank" rel="noopener" class="inline-flex rounded-xl border border-emerald-800 px-4 py-2.5 text-sm font-bold text-emerald-900">Lihat Laporan</a></div>
         </header>
 
         <div>
@@ -38,7 +38,7 @@
 
     <section class="space-y-4">
         <header class="flex flex-wrap items-end justify-between gap-2">
-            <div><h2 class="text-lg font-extrabold text-slate-900">Rincian per Tahap</h2><p class="mt-1 text-sm text-slate-500">Tanggal pelaksanaan, status persetujuan, realisasi, dan berkas setiap tahap.</p></div>
+            <div><h2 class="text-lg font-extrabold text-slate-900">Rincian per Tahap</h2></div>
             <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">{{ $report['stages']->count() }} tahap</span>
         </header>
         @forelse($report['stages'] as $item)

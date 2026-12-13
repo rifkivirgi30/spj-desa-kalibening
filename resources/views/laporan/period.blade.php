@@ -3,7 +3,6 @@
 @section('content')
 <div class="space-y-5">
     @php
-        $downloadRoute = $report['type'] === 'bulanan' ? 'laporan.bulanan.pdf' : 'laporan.tahunan.pdf';
         $viewRoute = $report['type'] === 'bulanan' ? 'laporan.bulanan.pdf.view' : 'laporan.tahunan.pdf.view';
         $reportParameters = $report['type'] === 'bulanan'
             ? ['bulan' => $report['start']->month, 'tahun' => $report['start']->year]
@@ -14,9 +13,8 @@
         <div>
             <a href="{{ route('laporan.index') }}" class="app-back-link">&larr; Daftar laporan</a>
             <h1 class="mt-3 text-2xl font-extrabold text-slate-900">Laporan {{ ucfirst($report['type']) }} · {{ $report['period_label'] }}</h1>
-            <p class="mt-1 text-sm text-slate-600">Realisasi menghitung nominal dari PDF jenis belanja yang lolos validasi Sekdes dan tahap yang disetujui Kades. Periode ditentukan dari tanggal tahap, sedangkan kegiatan selesai dihitung dari tanggal selesai kegiatan.</p>
         </div>
-        <div class="flex flex-wrap gap-2"><a href="{{ route($viewRoute, $reportParameters) }}" target="_blank" rel="noopener" class="rounded-xl border border-emerald-800 px-4 py-2.5 text-sm font-bold text-emerald-900">Lihat Laporan</a><a href="{{ route($downloadRoute, $reportParameters) }}" class="rounded-xl bg-[#14532D] px-4 py-2.5 text-sm font-bold text-white">Unduh PDF</a></div>
+        <div><a href="{{ route($viewRoute, $reportParameters) }}" target="_blank" rel="noopener" class="inline-flex rounded-xl border border-emerald-800 px-4 py-2.5 text-sm font-bold text-emerald-900">Lihat Laporan</a></div>
     </header>
 
     <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -53,7 +51,7 @@
 
     <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <header class="flex flex-wrap items-end justify-between gap-2 border-b border-slate-100 pb-4">
-            <div><h2 class="text-lg font-extrabold text-slate-900">Rincian Realisasi per Kegiatan dan Tahap</h2><p class="mt-1 text-sm text-slate-500">Nominal jenis belanja ditampilkan bersama kegiatan dan tahap asalnya.</p></div>
+            <div><h2 class="text-lg font-extrabold text-slate-900">Rincian Realisasi per Kegiatan dan Tahap</h2></div>
             <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">{{ $report['stage_summaries']->count() }} tahap</span>
         </header>
         @forelse($report['stage_summaries'] as $item)

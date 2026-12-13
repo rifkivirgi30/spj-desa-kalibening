@@ -9,11 +9,10 @@
         <a href="{{ route('kades.paket.index') }}" class="app-back-link">&larr; Daftar paket SPJ</a>
         <p class="mt-3 text-sm text-slate-500">{{ $kegiatan->bidang->nama_bidang }} · {{ $kegiatan->tahun }}</p>
         <h1 class="mt-1 text-2xl font-extrabold">{{ $kegiatan->nama_kegiatan }}</h1>
-        <p class="mt-1 text-sm text-slate-600">Tahap yang ditampilkan telah lolos validasi Sekdes. Kepala Desa melakukan verifikasi akhir dan memberi keputusan untuk setiap tahap.</p>
+
         @if($tahapanSiap->isNotEmpty())
             <div class="mt-4 flex flex-wrap gap-2">
                 <a target="_blank" href="{{ route('kades.paket.pdf.view', $kegiatan) }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold">Lihat PDF Keseluruhan</a>
-                <a href="{{ route('kades.paket.pdf.download', $kegiatan) }}" class="rounded-lg bg-emerald-800 px-3 py-2 text-sm font-semibold text-white">Download PDF Keseluruhan</a>
             </div>
             <p class="mt-2 text-xs text-slate-500">PDF Gabungan dibatasi maksimal 50 MB dan 200 halaman.</p>
         @endif
@@ -66,14 +65,13 @@
                 <h3 class="font-semibold">Dokumen Umum SPJ</h3>
                 <div class="mt-2 space-y-2">
                     @foreach($tahap->spjDocuments()->filter(fn ($document) => $document instanceof \App\Models\DokumenUmum && $document->status_validasi === 'lolos_verifikasi') as $dokumen)
-                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 p-3">
+                        <div class="flex flex-wrap items-center justify-start gap-4 rounded-lg bg-slate-50 p-3">
                             <div>
                                 <p class="break-all text-sm font-medium">{{ $dokumen instanceof \App\Models\DokumenUmum ? 'Dokumen Umum' : 'PDF '.$dokumen->jenisBelanja?->nama_jenis_belanja }} — {{ $dokumen->nama_file }}</p>
-                                @if($dokumen->diverifikasi_pada)<p class="mt-1 text-xs text-slate-500">Lolos validasi Sekdes pada {{ $dokumen->diverifikasi_pada->format('d/m/Y H:i') }}</p>@endif
+                                @if($dokumen->divalidasi_pada)<p class="mt-1 text-xs text-slate-500">Lolos validasi Sekdes pada {{ $dokumen->divalidasi_pada->format('d/m/Y H:i') }}</p>@endif
                             </div>
                             <span class="flex gap-3 text-sm">
                                 <a class="text-blue-700 hover:underline" target="_blank" href="{{ route('tahapan-spj.pdf.view', [$kegiatan, $tahap, $dokumen]) }}">Lihat</a>
-                                <a class="text-emerald-700 hover:underline" href="{{ route('tahapan-spj.pdf.download', [$kegiatan, $tahap, $dokumen]) }}">Download</a>
                             </span>
                         </div>
                     @endforeach
@@ -97,11 +95,10 @@
                                             <div class="min-w-0">
                                                 <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">PDF SPJ Jenis Belanja</p>
                                                 <p class="mt-1 break-all text-sm font-medium text-slate-800">{{ $alokasi->nama_file }}</p>
-                                                @if($alokasi->diverifikasi_pada)<p class="mt-1 text-xs text-slate-500">Lolos validasi Sekdes pada {{ $alokasi->diverifikasi_pada->format('d/m/Y H:i') }}</p>@endif
+                                                @if($alokasi->divalidasi_pada)<p class="mt-1 text-xs text-slate-500">Lolos validasi Sekdes pada {{ $alokasi->divalidasi_pada->format('d/m/Y H:i') }}</p>@endif
                                             </div>
                                             <div class="flex flex-wrap gap-2">
                                                 <a class="inline-flex items-center justify-center rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50" target="_blank" href="{{ route('tahapan-spj.realisasi.pdf.view', [$kegiatan, $tahap, $alokasi]) }}">Lihat PDF</a>
-                                                <a class="inline-flex items-center justify-center rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50" href="{{ route('tahapan-spj.realisasi.pdf.download', [$kegiatan, $tahap, $alokasi]) }}">Download</a>
                                             </div>
                                         </div>
                                     </div>

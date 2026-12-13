@@ -7,8 +7,9 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=20261125-2">
     <title>Lupa Kata Sandi - Sistem Pengelolaan Dokumen Surat Pertanggungjawaban Kegiatan Desa Kalibening</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/visual-refresh.css') }}?v=20261213">
 </head>
-<body class="flex min-h-screen items-center justify-center bg-slate-50 p-4 font-sans text-slate-800">
+<body class="auth-recovery-page flex min-h-screen items-center justify-center bg-slate-50 p-4 font-sans text-slate-800">
     <main class="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="h-1.5 bg-[#14532D]"></div>
         <div class="p-5 sm:p-8">
@@ -19,9 +20,8 @@
                     <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-7a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2zm10-11V7a4 4 0 00-8 0v4h8z"/></svg></span>
                     <div><p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Langkah 1 dari 2</p><h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Verifikasi Akun</h1></div>
                 </div>
-                <p class="mt-3 text-sm leading-6 text-slate-600">Masukkan username dan kode pemulihan. Form untuk membuat kata sandi baru akan muncul setelah data ini cocok.</p>
 
-                @if($errors->has('username'))<div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800" role="alert">{{ $errors->first('username') }}</div>@endif
+@if($errors->has('username'))<div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800" role="alert">{{ $errors->first('username') }}</div>@endif
                 @error('kode_pemulihan')<p class="mt-2 text-sm text-rose-700">{{ $message }}</p>@enderror
 
                 <form method="POST" action="{{ route('password.recovery.verify') }}" class="mt-5 space-y-4">
@@ -39,7 +39,7 @@
                                 <svg id="recovery-eye-hide" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m3 3 18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.9A10.9 10.9 0 0 1 12 5.75c6.25 0 9.75 6.25 9.75 6.25s-3.5 6.25-9.75 6.25a10 10 0 0 1-3.1-.5"/></svg>
                             </button>
                         </div>
-                        <p class="mt-1.5 text-xs text-slate-500">Masukkan kode yang dibuat saat pengaturan awal akun.</p>
+
                     </div>
                     <button class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#14532D] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#166534]">Verifikasi Kode Pemulihan</button>
                 </form>
@@ -50,9 +50,9 @@
                     <div><p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Langkah 2 dari 2</p><h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Buat Kata Sandi Baru</h1></div>
                 </div>
                 <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">Kode pemulihan terverifikasi untuk username <strong>{{ $recoveryUsername }}</strong>.</div>
-                <p class="mt-3 text-sm leading-6 text-slate-600">Verifikasi berlaku selama 10 menit. Tentukan kata sandi baru untuk menyelesaikan pemulihan akun.</p>
+                <p class="mt-2 text-xs text-slate-500">Masa verifikasi berlaku 10 menit.</p>
 
-                @error('password')<div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800" role="alert">{{ $message }}</div>@enderror
+@error('password')<div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800" role="alert">{{ $message }}</div>@enderror
 
                 <form method="POST" action="{{ route('password.recovery.reset') }}" class="mt-5 space-y-4">
                     @csrf
